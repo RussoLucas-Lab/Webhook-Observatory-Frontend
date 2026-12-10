@@ -30,7 +30,7 @@ P8–P10 depend only on P2, so they can move earlier if real setup flows are nee
 
 ---
 
-## P0 — Project bootstrap · `bootstrap-frontend`
+## P0 — Project bootstrap · `bootstrap-frontend` ✅ done (2026-12-10)
 
 **Goal:** an empty app that builds, lints, tests and talks to typed API definitions.
 
@@ -44,7 +44,10 @@ P8–P10 depend only on P2, so they can move earlier if real setup flows are nee
 - First `openapi.json` + `schema.ts` generated from the running backend; README notes the backend commit.
 - Fill `openspec/config.yaml` `context:` with the stack and conventions from `CLAUDE.md`.
 
-**Done when:** `npm run dev` shows a placeholder page and all checks pass in CI-less local runs.
+**Done when:** `npm run dev` shows a placeholder page and all checks pass locally and in CI.
+
+CI (`.github/workflows/ci.yml`: typecheck, lint, format check, test, build on every push and PR) was added
+right after P0, once the GitHub remote existed, instead of waiting for P11.
 
 ---
 
@@ -198,6 +201,7 @@ P8–P10 depend only on P2, so they can move earlier if real setup flows are nee
 - Accessibility pass: focus rings, labels, contrast on dark surfaces, keyboard paths for sheet and dialogs.
 - Performance: large bodies, long lists, polling only on visible tabs (`refetchIntervalInBackground: false`).
 - README: setup, env, backend commit matched, screenshots.
+- CI is already in place (see P0); extend it only if needed (e.g. a schema drift check).
 
 ---
 
