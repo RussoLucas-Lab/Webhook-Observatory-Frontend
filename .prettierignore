@@ -1,0 +1,10 @@
+node_modules
+dist
+coverage
+src/api/schema.ts
+openapi.json
+docs/
+openspec/
+.claude/
+CLAUDE.md
+package-lock.json

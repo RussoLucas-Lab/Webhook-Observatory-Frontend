@@ -1,0 +1,25 @@
+schema: spec-driven
+
+# Project context
+context: |
+  Webhook Observatory frontend: React + TypeScript (strict) + Vite, Tailwind CSS v4 + shadcn/ui (src/components/ui,
+  added via the shadcn CLI), lucide-react, TanStack Query, React Router, openapi-typescript, Recharts, Vitest + Testing Library.
+  Frontend only; the FastAPI backend is a separate read-only repo. Everything (code, comments, commits, docs, UI copy) is in English.
+  Commands: npm run dev | build | lint | typecheck | test | gen:api. typecheck, lint and test must pass before a task is done.
+  Structure: src/{api,components/{ui,common},features,lib,routes,styles}. src/api/schema.ts is generated, never edit it.
+  API: Bearer auth, RFC 9457 errors via generated ProblemDetail types, cursor pagination (Load more), polling not websockets,
+  no trailing slashes, X-Request-ID shown in error toasts, 401 returns to Connect.
+  UI: dark theme only, colour means status, one StatusBadge, tokens from CSS variables (no hard-coded hex), monospace for ids/urls,
+  loading/empty/error/404 states on every data view, confirm destructive actions.
+  Workflow: SDD (specify first), small increments, Conventional Commits, do not commit unless asked.
+  CLAUDE.md is authoritative; read it for details.
+
+# Per-artifact rules (optional)
+# Add custom rules for specific artifacts.
+# Example:
+#   rules:
+#     proposal:
+#       - Keep proposals under 500 words
+#       - Always include a "Non-goals" section
+#     tasks:
+#       - Break tasks into chunks of max 2 hours
