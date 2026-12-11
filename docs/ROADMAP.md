@@ -94,7 +94,7 @@ right after P0, once the GitHub remote existed, instead of waiting for P11.
 
 ---
 
-## P3 — Events list · `events-list`
+## P3 — Events list · `events-list` ✅ done (2026-12-11)
 
 - `useInfiniteQuery` on `GET /events` (cursor, `limit` 50), "Load more", no totals.
 - Filters stored in URL search params: project, endpoint, date range (`from`/`to` with `Z`), external event id,
