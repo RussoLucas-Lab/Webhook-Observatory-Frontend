@@ -51,4 +51,4 @@
 ## 8. Verify
 
 - [x] 8.1 `npm run typecheck`, `npm run lint`, `npm run test` pass; `npm run format:check` clean
-- [ ] 8.2 Manual check against the running backend (seed events via Bruno/curl): filters, Load more, Live highlight, Failed preset, reduced motion
+- [x] 8.2 Manual check against the running backend (seed events via Bruno/curl): filters, Load more, Live highlight, Failed preset, reduced motion
