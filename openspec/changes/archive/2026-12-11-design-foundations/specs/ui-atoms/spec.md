@@ -1,0 +1,153 @@
+## ADDED Requirements
+
+### Requirement: Presentational atoms only
+Components in `src/components/common` SHALL be presentational: they SHALL NOT fetch data or call the API, their
+props SHALL be primitives or generated schema types, they SHALL accept a `className`, and they SHALL style only
+through Tailwind utilities backed by tokens (no inline colour values).
+
+#### Scenario: No data access
+- **WHEN** the files in `src/components/common` are inspected
+- **THEN** none imports TanStack Query hooks, `fetch`, or modules from a future `src/api/client`
+
+### Requirement: StatusBadge is the only status renderer
+`StatusBadge` SHALL take `kind` and `value` and render the icon and label from `getStatusMeta`, coloured text on a
+tinted background with a tinted border of the tone (stronger tint for `strong`), with a pulsing icon for `pulse`
+values. The icon SHALL be hidden from assistive technology; the label SHALL be visible text.
+
+#### Scenario: Known status
+- **WHEN** `<StatusBadge kind="delivery" value="dead_letter" />` renders
+- **THEN** the text "Dead letter" is shown with the dead tone and the strong tint
+
+#### Scenario: Derived paused
+- **WHEN** `<StatusBadge kind="delivery" value="paused" />` renders
+- **THEN** the text "Paused — destination disabled" is shown with the paused tone
+
+#### Scenario: Unknown status
+- **WHEN** `<StatusBadge kind="attempt" value="weird_state" />` renders
+- **THEN** the raw text "weird_state" is shown in the muted fallback style without errors
+
+#### Scenario: Live status pulses
+- **WHEN** a `processing` or `in_progress` badge renders and reduced motion is not requested
+- **THEN** its icon has the pulse animation
+
+### Requirement: IdChip
+`IdChip` SHALL show the first 8 characters of an id in monospace, the full id in a tooltip, and (unless
+`copyable={false}`) a keyboard-reachable copy button labelled for assistive technology that writes the full id to
+the clipboard and briefly confirms with a check icon and a polite "Copied" announcement.
+
+#### Scenario: Copy full id
+- **WHEN** the user activates the copy button of `<IdChip id="1c8f4b2e-6a3d-4c9e-8f10-2b7d5e9a0c31" />`
+- **THEN** the visible text is `1c8f4b2e` and the clipboard contains the full id
+
+### Requirement: Timestamp and Countdown
+`Timestamp` SHALL render a `<time>` element whose `dateTime` is the ISO value, showing `formatRelative` text that
+refreshes about every 15 s and a tooltip with `formatUtc` reachable by hover and keyboard focus; `null` renders `—`.
+`Countdown` SHALL render `formatCountdown` for a target time, refreshing every second, with an optional prefix
+(e.g. "retry in"), `role="timer"` and no per-second live announcement. Both SHALL share one timer per refresh
+interval across all mounted instances.
+
+#### Scenario: Relative with UTC tooltip
+- **WHEN** a `Timestamp` for a time 2 minutes ago is focused
+- **THEN** it shows `2m ago` and a tooltip shows the absolute UTC time
+
+#### Scenario: Countdown reaches zero
+- **WHEN** a `Countdown` with prefix "retry in" targets 2 s ahead and 3 s pass
+- **THEN** it first shows `retry in 2s` and then `due`
+
+#### Scenario: Shared timer
+- **WHEN** many `Countdown` instances are mounted
+- **THEN** a single 1 s interval drives them, and it is cleared when the last one unmounts
+
+### Requirement: Inline technical atoms
+The following atoms SHALL render in monospace:
+- `HttpStatus`: the code coloured by class (2xx succeeded, 4xx retry, 5xx dead, 1xx/3xx secondary text) and `—`
+  muted for `null`.
+- `ErrorCodeChip`: any `error_code` string (known or unknown) as a chip on the selected surface with the strong
+  border and small radius.
+- `RedactedValue` (with `isRedacted(value)`): `[REDACTED]` shown faint and italic, never hidden.
+- `ReplayTag`: small uppercase "replay" with the replay outline colours.
+
+#### Scenario: HTTP status colours
+- **WHEN** `HttpStatus` renders 200, 429, 503 and `null`
+- **THEN** they use the succeeded, retry and dead tones and a muted `—` respectively
+
+#### Scenario: Unknown error code
+- **WHEN** `ErrorCodeChip` renders `quantum_flux`
+- **THEN** the raw string is shown in the chip
+
+### Requirement: Event delivery summary atoms
+`DeliveryRatio` SHALL take a `DeliverySummary` and render `<succeeded>/<total>` in monospace. `RecoveredMarker`
+SHALL take a `DeliverySummary` and render a succeeded-toned check with "replayed OK" only when `isRecovered` is
+true, otherwise nothing.
+
+#### Scenario: Recovered failed event
+- **WHEN** both render the §12 sample summary (`failed`, dead_letter 1, succeeded 1, total 2)
+- **THEN** the ratio shows `1/2` and the marker shows "replayed OK"
+
+#### Scenario: Failed without recovery
+- **WHEN** `RecoveredMarker` renders a `failed` summary with succeeded 0
+- **THEN** nothing is rendered
+
+### Requirement: KeyValueTable
+`KeyValueTable` SHALL render `Record<string, string | string[]>` entries (headers and query params) as a two-column
+monospace table, one row per value for array values, keys in the link colour, long values wrapping, `[REDACTED]`
+values through `RedactedValue`, and an empty label when there are no entries.
+
+#### Scenario: Multi-value query param
+- **WHEN** entries are `{ "tag": ["a", "b"], "access_token": ["[REDACTED]"] }`
+- **THEN** two `tag` rows show `a` and `b`, and the `access_token` row shows the styled redacted marker
+
+#### Scenario: Empty entries
+- **WHEN** entries is `{}`
+- **THEN** the empty label is shown (default "None")
+
+### Requirement: State components
+The project SHALL provide `EmptyState` (icon, title, description, action), `ErrorState` (title, detail, copyable
+request id, retry action) and `NotFoundState` (resource name, optional id, action) for every data view. `NotFoundState`
+SHALL explain that the item may have been removed by retention (data older than 7 days by default is deleted).
+Skeleton helpers (`SkeletonLines`, `SkeletonTable`, `SkeletonCard`) SHALL be built on the shadcn `Skeleton` and be
+hidden from assistive technology with a single accessible "Loading" label.
+
+#### Scenario: Error with request id
+- **WHEN** `ErrorState` renders with `requestId="req-123"` and an `onRetry` handler
+- **THEN** the request id is shown in monospace with a copy button, and activating "Retry" calls the handler
+
+#### Scenario: Retention 404
+- **WHEN** `<NotFoundState resource="event" id="…" />` renders
+- **THEN** it states the event was not found and may have been removed by retention
+
+### Requirement: Banner
+`Banner` SHALL support `danger`, `warning`, `paused` and `info` variants using the banner tokens, with an optional
+title, body, icon and action, `role="alert"` for `danger` and `role="status"` for the others.
+
+#### Scenario: Danger banner role
+- **WHEN** a `danger` banner renders
+- **THEN** it is exposed with role `alert`
+
+### Requirement: Layout atoms
+`SectionCard` SHALL render a bordered card with a raised header (title, optional actions) and body. `MetaGrid`
+SHALL render label/value pairs in a grid separated by 1 px token-coloured gaps, labels in the uppercase label
+style. `SegmentedControl` SHALL be a single-select group built on the shadcn toggle group with an accessible name,
+arrow-key navigation, the selected option on the selected surface, and SHALL NOT allow deselecting to an empty
+value.
+
+#### Scenario: Segmented selection
+- **WHEN** the user moves to "7d" with the arrow keys and activates it in a `1h / 24h / 7d` control
+- **THEN** `onValueChange("7d")` is called
+
+#### Scenario: No empty value
+- **WHEN** the user activates the already selected option
+- **THEN** `onValueChange` is not called with an empty value
+
+### Requirement: Dev-only Foundations page
+A `/_foundations` route SHALL exist only in development builds and show token swatches, every status badge for
+every kind, and the inline atoms, mirroring the prototype's Foundations page. It SHALL be lazily loaded and absent
+from the production bundle.
+
+#### Scenario: Development
+- **WHEN** `npm run dev` is running and the user opens `/_foundations`
+- **THEN** the page lists all status badges and inline atoms
+
+#### Scenario: Production
+- **WHEN** `npm run build` completes
+- **THEN** the router has no `/_foundations` route and no `dist/` file contains the Foundations page code

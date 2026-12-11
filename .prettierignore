@@ -8,3 +8,4 @@ openspec/
 .claude/
 CLAUDE.md
 package-lock.json
+.agents/
