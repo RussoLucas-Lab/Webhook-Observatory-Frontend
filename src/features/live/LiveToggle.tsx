@@ -1,0 +1,38 @@
+import { useNow } from "@/hooks/use-now";
+import { cn } from "@/lib/utils";
+import { useLive } from "./live-context";
+
+function formatAgo(ms: number): string {
+  const seconds = Math.max(0, Math.floor(ms / 1000));
+  if (seconds < 60) return `${seconds}s`;
+  const minutes = Math.floor(seconds / 60);
+  return minutes < 60 ? `${minutes}m` : `${Math.floor(minutes / 60)}h`;
+}
+
+export function LiveToggle() {
+  const { live, setLive, lastUpdatedAt } = useLive();
+  const now = useNow(1000);
+
+  let text = "";
+  if (!live) text = "paused";
+  else if (lastUpdatedAt !== null) text = `updated ${formatAgo(now - lastUpdatedAt)} ago`;
+
+  return (
+    <button
+      type="button"
+      aria-pressed={live}
+      onClick={() => setLive(!live)}
+      className="flex cursor-pointer items-center gap-2 rounded-md border border-border-control px-2.5 py-0.5 text-xs outline-none hover:bg-surface-nav focus-visible:ring-2 focus-visible:ring-ring"
+    >
+      <span
+        aria-hidden="true"
+        className={cn(
+          "size-[7px] rounded-full",
+          live ? "bg-status-succeeded motion-safe:animate-pulse" : "bg-status-pending",
+        )}
+      />
+      Live
+      {text ? <span className="font-mono text-label text-fg-muted">{text}</span> : null}
+    </button>
+  );
+}

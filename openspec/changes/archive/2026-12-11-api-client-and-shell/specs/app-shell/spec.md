@@ -1,0 +1,100 @@
+## ADDED Requirements
+
+### Requirement: Route table
+The router SHALL define `/connect` outside the shell and, inside the guarded shell layout: `/` (redirect to
+`/events`), `/events`, `/events/:id`, `/deliveries`, `/deliveries/:id`, `/dashboard`, `/projects`, `/projects/:id`,
+`/endpoints/:id`, `/destinations/:id`, the dev-only `/_foundations`, and a catch-all 404. Screens not built yet SHALL
+render a placeholder inside the shell naming the screen (and the id for detail routes). Route modules SHALL be lazily
+loaded.
+
+#### Scenario: Landing
+- **WHEN** a connected user opens `/`
+- **THEN** they are redirected to `/events`
+
+#### Scenario: Unknown route
+- **WHEN** a connected user opens `/nope`
+- **THEN** a "Page not found" view renders inside the shell with a link to Events
+
+### Requirement: Shell layout
+The shell SHALL render a left sidebar and a main column with a top bar and a scrollable content area, using design
+tokens only (no hard-coded hex), following the prototype's dimensions (sidebar about 196 px, top bar 44 px).
+
+#### Scenario: Content inside the shell
+- **WHEN** a connected user opens `/events`
+- **THEN** the sidebar, the top bar and the Events placeholder are visible
+
+### Requirement: Sidebar navigation
+The sidebar SHALL show the product mark and "Observatory", then the nav items in this order: Events, Deliveries,
+Dashboard, Projects (decision 1), each with a lucide icon and label, as links. The item whose section contains the
+current route SHALL be marked active (`aria-current="page"`), including detail routes (`/events/:id` → Events;
+`/projects/:id`, `/endpoints/:id`, `/destinations/:id` → Projects). A "Foundations" link SHALL appear at the bottom
+only in development builds. The sidebar SHALL be collapsible to an icon rail with a labelled toggle button and a
+keyboard shortcut, with tooltips on icons when collapsed, and SHALL remember its state.
+
+#### Scenario: Order and active item
+- **WHEN** the user is on `/endpoints/123`
+- **THEN** the nav lists Events, Deliveries, Dashboard, Projects in that order and Projects is active
+
+#### Scenario: Collapse
+- **WHEN** the user activates the collapse toggle
+- **THEN** only icons are shown and each icon still has an accessible name
+
+#### Scenario: Foundations hidden in production
+- **WHEN** the app is built for production
+- **THEN** the sidebar has no Foundations link
+
+### Requirement: Breadcrumbs
+The top bar SHALL show breadcrumbs derived from route metadata: "Observatory / <Section>" for list routes and
+"<Section> / <short id>" for detail routes (the short id in monospace), with every non-final crumb a link. Later phases
+MAY replace the id crumb with a resolved name.
+
+#### Scenario: Detail crumb
+- **WHEN** the user is on `/events/8f3a2c1d-0000-4000-8000-000000000000`
+- **THEN** the breadcrumbs read "Events / 8f3a2c1d" and "Events" links to `/events`
+
+### Requirement: Health indicator
+The top bar SHALL show the session health state as a status dot plus text: "API ok", "Database unavailable", "API
+unreachable" or "Checking…", with the base URL host in a tooltip. It SHALL NOT show an API version (the API does not
+expose one through `/health`).
+
+#### Scenario: Degraded
+- **WHEN** the health state is `degraded`
+- **THEN** the indicator reads "Database unavailable" with the warning tone
+
+### Requirement: Live mode context
+The shell SHALL provide a Live context: `live` (default on), a toggle, and a way for list views to report when their
+data was last updated and to obtain a refetch interval (a value within 3–5 s when live, `false` when paused). The top
+bar SHALL render a Live toggle button (`aria-pressed`) with a pulsing dot when on (respecting reduced motion) and text
+"updated Ns ago" from the latest report, "paused" when off, or nothing when no view has reported.
+
+#### Scenario: Toggle off
+- **WHEN** the user turns Live off
+- **THEN** the button has `aria-pressed="false"`, shows "paused", and consumers receive `false` as refetch interval
+
+#### Scenario: Updated ago
+- **WHEN** a list reported an update 7 seconds ago and Live is on
+- **THEN** the toggle shows "updated 7s ago"
+
+### Requirement: Settings menu with Disconnect
+The top bar SHALL have a settings menu button (labelled) opening a dropdown that shows the connected base URL in
+monospace and a "Disconnect" item. Disconnect SHALL clear the session (reason `disconnected`) and go to `/connect`.
+
+#### Scenario: Disconnect from menu
+- **WHEN** the user opens the settings menu and chooses Disconnect
+- **THEN** they land on `/connect` without the "Session key rejected" banner
+
+### Requirement: Global unreachable banner
+While the connectivity flag is unreachable, the shell SHALL show a non-blocking warning banner above the content:
+"API unreachable" with text explaining it may be down, blocked by CORS, or failing with a server error. It SHALL
+disappear automatically once the flag clears and SHALL NOT block navigation.
+
+#### Scenario: Banner lifecycle
+- **WHEN** a query fails with `NetworkError` and then a health poll succeeds
+- **THEN** the banner appears and then disappears without user action
+
+### Requirement: Toast host
+The app SHALL mount the shadcn `Toaster` (sonner) once, themed with the project tokens, so features can show toasts.
+
+#### Scenario: Toast visible
+- **WHEN** a feature calls the error toast helper
+- **THEN** a toast appears and is announced to assistive technology

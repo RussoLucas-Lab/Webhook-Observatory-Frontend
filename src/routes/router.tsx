@@ -1,17 +1,96 @@
-import { createBrowserRouter, type RouteObject } from "react-router";
-import PlaceholderPage from "@/features/placeholder/PlaceholderPage";
+import { createBrowserRouter, Navigate, type RouteObject } from "react-router";
+import { AppShell } from "@/components/shell/AppShell";
+import type { RouteHandle } from "./handle";
+import { RedirectIfConnected, RequireSession } from "./RequireSession";
 
-const routes: RouteObject[] = [{ path: "/", element: <PlaceholderPage /> }];
+type ScreenName =
+  | "EventsScreen"
+  | "EventDetailScreen"
+  | "DeliveriesScreen"
+  | "DeliveryDetailScreen"
+  | "DashboardScreen"
+  | "ProjectsScreen"
+  | "ProjectDetailScreen"
+  | "EndpointDetailScreen"
+  | "DestinationDetailScreen";
 
-// Dead code in production builds, so the page is not even emitted as a chunk.
-if (import.meta.env.DEV) {
-  routes.push({
-    path: "/_foundations",
-    hydrateFallbackElement: <></>,
+const screen = (name: ScreenName) => async () => ({
+  Component: (await import("@/features/placeholder/screens"))[name],
+});
+
+const page = (path: string, handle: RouteHandle, name: ScreenName): RouteObject => ({
+  path,
+  handle,
+  lazy: screen(name),
+});
+
+export function createRoutes(): RouteObject[] {
+  const shellChildren: RouteObject[] = [
+    { index: true, element: <Navigate to="/events" replace /> },
+    page("events", { section: "events", crumb: "Events" }, "EventsScreen"),
+    page("events/:id", { section: "events", crumb: "Events", detail: true }, "EventDetailScreen"),
+    page("deliveries", { section: "deliveries", crumb: "Deliveries" }, "DeliveriesScreen"),
+    page(
+      "deliveries/:id",
+      { section: "deliveries", crumb: "Deliveries", detail: true },
+      "DeliveryDetailScreen",
+    ),
+    page("dashboard", { section: "dashboard", crumb: "Dashboard" }, "DashboardScreen"),
+    page("projects", { section: "projects", crumb: "Projects" }, "ProjectsScreen"),
+    page(
+      "projects/:id",
+      { section: "projects", crumb: "Projects", detail: true },
+      "ProjectDetailScreen",
+    ),
+    page(
+      "endpoints/:id",
+      { section: "projects", crumb: "Projects", detail: true },
+      "EndpointDetailScreen",
+    ),
+    page(
+      "destinations/:id",
+      { section: "projects", crumb: "Projects", detail: true },
+      "DestinationDetailScreen",
+    ),
+  ];
+
+  // Dead code in production builds, so the page is not even emitted as a chunk.
+  if (import.meta.env.DEV) {
+    shellChildren.push({
+      path: "_foundations",
+      handle: { section: "foundations", crumb: "Foundations" } satisfies RouteHandle,
+      lazy: async () => ({
+        Component: (await import("@/features/foundations/FoundationsPage")).default,
+      }),
+    });
+  }
+
+  shellChildren.push({
+    path: "*",
     lazy: async () => ({
-      Component: (await import("@/features/foundations/FoundationsPage")).default,
+      Component: (await import("@/features/placeholder/PageNotFound")).default,
     }),
   });
+
+  return [
+    {
+      element: <RedirectIfConnected />,
+      children: [
+        {
+          path: "connect",
+          hydrateFallbackElement: <></>,
+          lazy: async () => ({
+            Component: (await import("@/features/connect/ConnectPage")).default,
+          }),
+        },
+      ],
+    },
+    {
+      element: <RequireSession />,
+      hydrateFallbackElement: <></>,
+      children: [{ path: "/", element: <AppShell />, children: shellChildren }],
+    },
+  ];
 }
 
-export const router = createBrowserRouter(routes);
+export const router = createBrowserRouter(createRoutes());

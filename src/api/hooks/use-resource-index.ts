@@ -1,0 +1,115 @@
+import { useQueries, useQuery } from "@tanstack/react-query";
+import { request } from "@/api/client";
+import { queryKeys } from "@/api/query-keys";
+import type { components } from "@/api/schema";
+import { shortId } from "@/lib/format";
+
+type Schemas = components["schemas"];
+
+export interface ResourceInfo {
+  name: string;
+  projectId: string;
+  /** Endpoint or destination status (P5 derives "paused" from a disabled destination). */
+  status: string;
+}
+
+const PAGE_LIMIT = 200;
+export const RESOURCE_INDEX_STALE_MS = 5 * 60_000;
+
+interface Page<T> {
+  items: T[];
+  next_cursor: string | null;
+}
+
+async function fetchAll<T>(path: string, signal: AbortSignal): Promise<T[]> {
+  const items: T[] = [];
+  let cursor: string | null = null;
+  do {
+    const page: Page<T> = await request<Page<T>>("GET", path, {
+      query: { limit: PAGE_LIMIT, cursor },
+      signal,
+    });
+    items.push(...page.items);
+    cursor = page.next_cursor;
+  } while (cursor);
+  return items;
+}
+
+const EMPTY = new Map<string, ResourceInfo>();
+
+function toMap<T extends { id: string; name: string; project_id: string; status: string }>(
+  lists: (T[] | undefined)[],
+): Map<string, ResourceInfo> {
+  const map = new Map<string, ResourceInfo>();
+  for (const list of lists) {
+    for (const item of list ?? []) {
+      map.set(item.id, { name: item.name, projectId: item.project_id, status: item.status });
+    }
+  }
+  return map;
+}
+
+/**
+ * Index of every endpoint and destination by id, built from the project lists. One query per
+ * list, shared through the query cache.
+ */
+export function useResourceIndex() {
+  const projects = useQuery({
+    queryKey: queryKeys.projects.list({ all: true }),
+    queryFn: ({ signal }) => fetchAll<Schemas["ProjectRead"]>("/api/v1/projects", signal),
+    staleTime: RESOURCE_INDEX_STALE_MS,
+  });
+  const projectIds = (projects.data ?? []).map((p) => p.id);
+
+  const endpoints = useQueries({
+    queries: projectIds.map((id) => ({
+      queryKey: queryKeys.projects.endpoints(id, { all: true }),
+      queryFn: ({ signal }: { signal: AbortSignal }) =>
+        fetchAll<Schemas["EndpointRead"]>(`/api/v1/projects/${id}/endpoints`, signal),
+      staleTime: RESOURCE_INDEX_STALE_MS,
+    })),
+    combine: (results) => ({
+      map: toMap(results.map((r) => r.data)),
+      pending: results.some((r) => r.isPending),
+    }),
+  });
+
+  const destinations = useQueries({
+    queries: projectIds.map((id) => ({
+      queryKey: queryKeys.projects.destinations(id, { all: true }),
+      queryFn: ({ signal }: { signal: AbortSignal }) =>
+        fetchAll<Schemas["DestinationRead"]>(`/api/v1/projects/${id}/destinations`, signal),
+      staleTime: RESOURCE_INDEX_STALE_MS,
+    })),
+    combine: (results) => ({
+      map: toMap(results.map((r) => r.data)),
+      pending: results.some((r) => r.isPending),
+    }),
+  });
+
+  return {
+    endpoints: projects.isError ? EMPTY : endpoints.map,
+    destinations: projects.isError ? EMPTY : destinations.map,
+    isLoading: projects.isPending || endpoints.pending || destinations.pending,
+    isError: projects.isError,
+  };
+}
+
+export interface ResolvedName {
+  /** The name when resolved, otherwise the short id. */
+  label: string;
+  resolved: boolean;
+}
+
+function resolve(map: Map<string, ResourceInfo>, id: string): ResolvedName {
+  const info = map.get(id);
+  return info ? { label: info.name, resolved: true } : { label: shortId(id), resolved: false };
+}
+
+export function useEndpointName(id: string): ResolvedName {
+  return resolve(useResourceIndex().endpoints, id);
+}
+
+export function useDestinationName(id: string): ResolvedName {
+  return resolve(useResourceIndex().destinations, id);
+}
