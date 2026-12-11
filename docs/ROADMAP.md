@@ -70,7 +70,7 @@ right after P0, once the GitHub remote existed, instead of waiting for P11.
 
 ---
 
-## P2 — API layer, Connect and app shell · `api-client-and-shell`
+## P2 — API layer, Connect and app shell · `api-client-and-shell` ✅ done (2026-12-11)
 
 **Goal:** authenticated, typed access to the API and the frame every screen lives in.
 
