@@ -1,10 +1,11 @@
-import type { ReactElement } from "react";
+import type { ReactElement, ReactNode } from "react";
 import { QueryClientProvider, type QueryClient } from "@tanstack/react-query";
-import { render } from "@testing-library/react";
+import { render, renderHook } from "@testing-library/react";
 import { createMemoryRouter, MemoryRouter, RouterProvider } from "react-router";
 import { createRoutes } from "@/routes/router";
 import { createQueryClient } from "@/api/query-client";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { LiveProvider } from "@/features/live/live-context";
 
 export function createTestQueryClient() {
   return createQueryClient({ retryDelay: 0 });
@@ -22,7 +23,9 @@ export function renderWithProviders(
     ...render(
       <QueryClientProvider client={queryClient}>
         <TooltipProvider>
-          <MemoryRouter initialEntries={[route]}>{ui}</MemoryRouter>
+          <LiveProvider>
+            <MemoryRouter initialEntries={[route]}>{ui}</MemoryRouter>
+          </LiveProvider>
         </TooltipProvider>
       </QueryClientProvider>,
     ),
@@ -46,4 +49,21 @@ export function renderApp({
       </QueryClientProvider>,
     ),
   };
+}
+
+/** `renderHook` inside the app's providers (query client, tooltips, Live, router). */
+export function renderHookWithProviders<T>(
+  hook: () => T,
+  { queryClient = createTestQueryClient() }: { queryClient?: QueryClient } = {},
+) {
+  function Wrapper({ children }: { children: ReactNode }) {
+    return (
+      <QueryClientProvider client={queryClient}>
+        <LiveProvider>
+          <MemoryRouter>{children}</MemoryRouter>
+        </LiveProvider>
+      </QueryClientProvider>
+    );
+  }
+  return { queryClient, ...renderHook(hook, { wrapper: Wrapper }) };
 }

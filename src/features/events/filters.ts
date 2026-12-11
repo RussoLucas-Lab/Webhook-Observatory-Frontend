@@ -1,5 +1,6 @@
 /** Events filters: the URL search params are the only source of truth. */
 import { formatUtc } from "@/lib/format";
+import { isUuid } from "@/lib/utils";
 import { EVENT_STATUSES, type OverallDeliveryStatus } from "@/lib/status";
 
 export const EVENT_RANGES = ["1h", "24h", "7d"] as const;
@@ -41,11 +42,10 @@ const KEYS = {
   to: "to",
 } as const satisfies Record<keyof EventsFilters, string>;
 
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const WITH_OFFSET = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:?\d{2})$/;
 
 function parseUuid(value: string | null): string | undefined {
-  return value && UUID.test(value) ? value : undefined;
+  return value && isUuid(value) ? value : undefined;
 }
 
 /** Offset-less dates are ambiguous (and rejected by the API), so they are dropped. */

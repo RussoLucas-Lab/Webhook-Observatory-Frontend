@@ -210,3 +210,90 @@ export const eventsPage = (
   items: Schemas["EventSummary"][],
   next_cursor: string | null = null,
 ): Schemas["Page_EventSummary_"] => ({ items, next_cursor });
+
+export const successfulReplayDelivery: Schemas["DeliveryRead"] = {
+  id: "d1000002-0000-4000-8000-000000000002",
+  event_id: "a80f3c21-7e4b-4d96-a1c8-5f2b9e0d7a63",
+  destination_id: "b3f1c7a2-9d48-4e05-a6b3-81c2f4d9e570",
+  status: "succeeded",
+  attempt_count: 1,
+  max_attempts: 5,
+  next_attempt_at: "2026-12-10T14:20:00.000000Z",
+  lease_expires_at: null,
+  last_error_code: null,
+  dead_letter_reason: null,
+  is_replay: true,
+  created_at: "2026-12-10T14:20:00.000000Z",
+  updated_at: "2026-12-10T14:20:00.480000Z",
+  completed_at: "2026-12-10T14:20:00.480000Z",
+};
+
+export const processingDelivery: Schemas["DeliveryRead"] = {
+  id: "d1000005-0000-4000-8000-000000000005",
+  event_id: "6fb0d417-9c85-4e2a-8d3f-1a7c4b9e2058",
+  destination_id: "b3f1c7a2-9d48-4e05-a6b3-81c2f4d9e570",
+  status: "processing",
+  attempt_count: 1,
+  max_attempts: 5,
+  next_attempt_at: "2026-12-10T14:30:00.000000Z",
+  lease_expires_at: "2026-12-10T14:31:00.200000Z",
+  last_error_code: null,
+  dead_letter_reason: null,
+  is_replay: false,
+  created_at: "2026-12-10T14:30:00.000000Z",
+  updated_at: "2026-12-10T14:30:00.200000Z",
+  completed_at: null,
+};
+
+export const cancelledDelivery: Schemas["DeliveryRead"] = {
+  id: "d1000006-0000-4000-8000-000000000006",
+  event_id: "6fb0d417-9c85-4e2a-8d3f-1a7c4b9e2058",
+  destination_id: "48a6e0d9-1f73-4c2b-8e5a-9b2c7d4f6a15",
+  status: "cancelled",
+  attempt_count: 0,
+  max_attempts: 3,
+  next_attempt_at: "2026-12-09T17:55:19.770031Z",
+  lease_expires_at: null,
+  last_error_code: null,
+  dead_letter_reason: null,
+  is_replay: false,
+  created_at: "2026-12-09T17:55:19.770031Z",
+  updated_at: "2026-12-09T18:10:00.000000Z",
+  completed_at: "2026-12-09T18:10:00.000000Z",
+};
+
+/** The JSON payload of the §12 detail, single line as received. */
+export const SAMPLE_BODY =
+  '{"id":"evt_1QF8aK2","type":"order.completed","livemode":false,"data":{"order":{"id":"ord_88213","currency":"ARS","total":48250.75,"customer":{"id":"cus_5531","name":"Alex Example","email":"alex@example.com","address":{"city":"Córdoba","country":"AR"}},"items":[{"sku":"KB-75","qty":1,"unit_price":42000.0,"tags":["hardware","keyboard"]},{"sku":"CBL-USB-C","qty":2,"unit_price":3125.375,"tags":[]}],"metadata":{"channel":"web","coupon":null}}}}';
+
+/** §12 event detail: failed, with one dead letter and one successful replay. */
+export const eventDetailSample: Schemas["EventDetail"] = {
+  ...eventSummaries[0]!,
+  headers: sampleHeaders,
+  query_params: sampleQueryParams,
+  body: SAMPLE_BODY,
+  body_base64: null,
+  deliveries: [deadLetterDelivery, successfulReplayDelivery],
+};
+
+export function eventDetail(
+  overrides: Partial<Schemas["EventDetail"]> = {},
+): Schemas["EventDetail"] {
+  return { ...eventDetailSample, ...overrides };
+}
+
+/** Binary body (`body_base64`), 4 bytes. */
+export const binaryEventDetail: Schemas["EventDetail"] = eventDetail({
+  content_type: "application/octet-stream",
+  body_size: 4,
+  body: null,
+  body_base64: "iVBORw==",
+});
+
+/** Empty body: `""`, not null. */
+export const emptyEventDetail: Schemas["EventDetail"] = eventDetail({
+  content_type: null,
+  body_size: 0,
+  body: "",
+  body_base64: null,
+});

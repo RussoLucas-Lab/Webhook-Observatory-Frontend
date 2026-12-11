@@ -65,6 +65,15 @@
   --wo-replay-border: #3a3f9a;
   --wo-replay-fg: #a9b3ff;
 
+  /* JSON syntax (code colouring only: never reuse the status tones) */
+  --wo-syntax-key: var(--wo-link);
+  --wo-syntax-string: #7fd1a8;
+  --wo-syntax-number: #e5a43b;
+  --wo-syntax-boolean: #c792ea;
+  --wo-syntax-null: var(--wo-text-faint);
+  --wo-syntax-punctuation: var(--wo-text-secondary);
+  --wo-syntax-line-number: var(--wo-text-fainter);
+
   /* List row that just arrived through a Live poll */
   --wo-row-new: color-mix(in srgb, var(--wo-accent) 7%, transparent);
 
@@ -193,6 +202,13 @@
   --color-replay-border: var(--wo-replay-border);
   --color-replay-fg: var(--wo-replay-fg);
   --color-row-new: var(--wo-row-new);
+  --color-syntax-key: var(--wo-syntax-key);
+  --color-syntax-string: var(--wo-syntax-string);
+  --color-syntax-number: var(--wo-syntax-number);
+  --color-syntax-boolean: var(--wo-syntax-boolean);
+  --color-syntax-null: var(--wo-syntax-null);
+  --color-syntax-punctuation: var(--wo-syntax-punctuation);
+  --color-syntax-line-number: var(--wo-syntax-line-number);
 
   /* Apply with `motion-safe:` so reduced motion keeps the glyph static */
   --animate-wo-pulse: wo-pulse 1.2s ease-in-out infinite;
