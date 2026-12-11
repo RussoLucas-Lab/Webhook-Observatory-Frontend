@@ -1,0 +1,26 @@
+# Dependencies and build output: the image installs and builds its own
+**/node_modules
+dist
+coverage
+
+# Local env files and secrets must never reach the image
+**/.env
+**/.env.*
+**/*.local
+
+# VCS, CI, docs and tooling
+.git
+.github
+docs
+openspec
+.claude
+.agents
+Dockerfile
+.dockerignore
+
+# Logs and editor folders
+**/*.log
+.vscode
+.idea
+**/.DS_Store
+**/Thumbs.db

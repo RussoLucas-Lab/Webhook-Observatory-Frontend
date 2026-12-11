@@ -26,3 +26,44 @@ jobs:
       - run: npm run format:check
       - run: npm run test
       - run: npm run build
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: docker/setup-buildx-action@v4
+      - uses: docker/build-push-action@v7
+        with:
+          context: .
+          push: false
+          load: true
+          tags: webhook-observatory-frontend:local
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+      - name: Smoke test the container
+        run: |
+          set -euo pipefail
+          base=http://localhost:8080
+          docker run -d --name frontend -p 8080:8080 webhook-observatory-frontend:local
+          trap 'docker logs frontend; docker stop frontend' EXIT
+
+          curl -fsS --retry 10 --retry-all-errors --retry-delay 1 "$base/healthz"
+
+          expect() {
+            status=$(curl -s -o /dev/null -w '%{http_code}' "$base$1")
+            echo "$1 -> $status"
+            test "$status" = "$2"
+          }
+          expect /healthz 200
+          expect / 200
+          expect /events/00000000-0000-0000-0000-000000000000 200
+          expect /assets/missing.js 404
+
+          # Security headers must survive the per-location Cache-Control headers.
+          asset=$(curl -fsS "$base/" | grep -o '/assets/[^"]*\.js' | head -n 1)
+          for path in / "$asset"; do
+            headers=$(curl -fsSI "$base$path")
+            for name in Cache-Control X-Content-Type-Options Referrer-Policy X-Frame-Options Content-Security-Policy; do
+              grep -qi "^$name:" <<<"$headers" || { echo "$path is missing $name"; exit 1; }
+            done
+          done

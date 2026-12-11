@@ -34,6 +34,25 @@ Copy `.env.example` to `.env.local` if you need to override the defaults. Never 
 | `VITE_API_BASE_URL` | `http://localhost:8000`              | Default API URL, prefilled on the Connect screen. |
 | `OPENAPI_URL`       | `http://localhost:8000/openapi.json` | Where `npm run gen:api` fetches the schema from.  |
 
+## Container
+
+The production image serves the built app with unprivileged nginx on port 8080. It contains no Node runtime or source
+code.
+
+```bash
+docker build --build-arg VITE_API_BASE_URL=http://localhost:8000 -t webhook-observatory-frontend:local .
+docker run --rm -p 8080:8080 webhook-observatory-frontend:local
+```
+
+Then open `http://localhost:8080`.
+
+- **CORS:** the browser calls the API directly, so the backend's `CORS_ORIGINS` must include the container's origin,
+  e.g. `http://localhost:8080`. No shared Docker network is needed.
+- **Port in use:** the backend's `compose.yaml` stack may already publish 8080 (`httpbin`). Pick another host port, e.g.
+  `-p 8081:8080`, and add that origin (`http://localhost:8081`) to `CORS_ORIGINS`.
+- **API URL:** `VITE_API_BASE_URL` is baked in at build time (default `http://localhost:8000`). It only prefills the
+  Connect screen, which stays editable. Injecting it at container start is a possible future option.
+
 ## API types
 
 `openapi.json` and `src/api/schema.ts` are generated and must not be edited by hand. They match backend commit
