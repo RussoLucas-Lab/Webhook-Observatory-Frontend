@@ -65,6 +65,9 @@
   --wo-replay-border: #3a3f9a;
   --wo-replay-fg: #a9b3ff;
 
+  /* List row that just arrived through a Live poll */
+  --wo-row-new: color-mix(in srgb, var(--wo-accent) 7%, transparent);
+
   /* shadcn variables */
   --background: var(--wo-bg);
   --foreground: var(--wo-text);
@@ -189,10 +192,23 @@
   --color-banner-info-fg: var(--wo-banner-info-fg);
   --color-replay-border: var(--wo-replay-border);
   --color-replay-fg: var(--wo-replay-fg);
+  --color-row-new: var(--wo-row-new);
 
   /* Apply with `motion-safe:` so reduced motion keeps the glyph static */
   --animate-wo-pulse: wo-pulse 1.2s ease-in-out infinite;
   --animate-wo-pulse-slow: wo-pulse 1.6s ease-in-out infinite;
+
+  --animate-wo-row-new: wo-row-new 2.5s ease-out forwards;
+
+  @keyframes wo-row-new {
+    0%,
+    40% {
+      background-color: var(--wo-row-new);
+    }
+    100% {
+      background-color: transparent;
+    }
+  }
 
   @keyframes wo-pulse {
     0%,

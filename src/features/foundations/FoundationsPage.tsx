@@ -6,6 +6,9 @@ import { DeliveryRatio } from "@/components/common/DeliveryRatio";
 import { EmptyState } from "@/components/common/EmptyState";
 import { ErrorCodeChip } from "@/components/common/ErrorCodeChip";
 import { ErrorState } from "@/components/common/ErrorState";
+import { FilterBar } from "@/components/common/FilterBar";
+import { FilterChip } from "@/components/common/FilterChip";
+import { LoadMore } from "@/components/common/LoadMore";
 import { HttpStatus } from "@/components/common/HttpStatus";
 import { IdChip } from "@/components/common/IdChip";
 import { KeyValueTable } from "@/components/common/KeyValueTable";
@@ -162,6 +165,16 @@ export default function FoundationsPage() {
           { label: "Received", value: <Timestamp value={opened.past} /> },
         ]}
       />
+
+      <SectionCard title="Filters and pagination">
+        <FilterBar onClearAll={() => {}}>
+          <FilterChip label="status" value="failed" onRemove={() => {}} />
+          <FilterChip label="endpoint" value="1c8f4b2e" mono onRemove={() => {}} />
+        </FilterBar>
+        <LoadMore hasMore onLoadMore={() => {}} />
+        <LoadMore hasMore loading onLoadMore={() => {}} />
+        <LoadMore hasMore error="The API answered 500." onLoadMore={() => {}} />
+      </SectionCard>
 
       <SectionCard title="Headers">
         <KeyValueTable
