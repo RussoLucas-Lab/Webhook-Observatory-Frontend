@@ -4,7 +4,13 @@ import { activeDestination } from "@/test/fixtures";
 import { problemBody, stubFetch } from "@/test/fetch";
 import { renderWithProviders } from "@/test/render";
 import { seedSession } from "@/test/session";
-import { useDestinationName, useEndpointName } from "./use-resource-index";
+import {
+  useDestinationName,
+  useEndpointName,
+  useEndpointOptions,
+  useProjectName,
+  useProjectOptions,
+} from "./use-resource-index";
 
 const project = (id: string, name: string) => ({
   id,
@@ -48,7 +54,55 @@ function Names() {
   );
 }
 
+function Options() {
+  const project = useProjectName(P1);
+  const unknown = useProjectName(UNKNOWN);
+  const projects = useProjectOptions();
+  const endpoints = useEndpointOptions(P1);
+  return (
+    <ul>
+      <li>
+        project:{project.label}:{String(project.resolved)}
+      </li>
+      <li>
+        unknown:{unknown.label}:{String(unknown.resolved)}
+      </li>
+      <li>projects:{projects.map((p) => p.name).join(",")}</li>
+      <li>endpoints:{endpoints.map((e) => `${e.name}(${e.status})`).join(",")}</li>
+    </ul>
+  );
+}
+
 describe("name resolution", () => {
+  it("lists sorted options for pickers, with endpoints restricted to a project", async () => {
+    const stub = stubFetch({
+      "GET /api/v1/projects": {
+        json: { items: [project(P2, "zeta"), project(P1, "alpha")], next_cursor: null },
+      },
+      [`GET /api/v1/projects/${P1}/endpoints`]: {
+        json: {
+          items: [
+            endpoint(EP, "orders", P1),
+            { ...endpoint(UNKNOWN, "legacy", P1), status: "revoked" },
+          ],
+          next_cursor: null,
+        },
+      },
+      [`GET /api/v1/projects/${P2}/endpoints`]: {
+        json: { items: [endpoint("x", "other", P2)], next_cursor: null },
+      },
+      [`GET /api/v1/projects/${P1}/destinations`]: { json: { items: [], next_cursor: null } },
+      [`GET /api/v1/projects/${P2}/destinations`]: { json: { items: [], next_cursor: null } },
+    });
+    renderWithProviders(<Options />);
+
+    expect(await screen.findByText("endpoints:legacy(revoked),orders(active)")).toBeInTheDocument();
+    expect(screen.getByText("project:alpha:true")).toBeInTheDocument();
+    expect(screen.getByText(`unknown:${UNKNOWN.slice(0, 8)}:false`)).toBeInTheDocument();
+    expect(screen.getByText("projects:alpha,zeta")).toBeInTheDocument();
+    expect(stub.calls).toHaveLength(5);
+  });
+
   it("follows cursors, resolves known ids, falls back to short ids, one request per list", async () => {
     const stub = stubFetch({
       "GET /api/v1/projects": (call) =>

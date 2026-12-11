@@ -87,7 +87,10 @@ export function useResourceIndex() {
     }),
   });
 
+  const projectNames = new Map((projects.data ?? []).map((p) => [p.id, p.name]));
+
   return {
+    projects: projectNames,
     endpoints: projects.isError ? EMPTY : endpoints.map,
     destinations: projects.isError ? EMPTY : destinations.map,
     isLoading: projects.isPending || endpoints.pending || destinations.pending,
@@ -101,15 +104,38 @@ export interface ResolvedName {
   resolved: boolean;
 }
 
-function resolve(map: Map<string, ResourceInfo>, id: string): ResolvedName {
-  const info = map.get(id);
-  return info ? { label: info.name, resolved: true } : { label: shortId(id), resolved: false };
+function resolved(name: string | undefined, id: string): ResolvedName {
+  return name !== undefined
+    ? { label: name, resolved: true }
+    : { label: shortId(id), resolved: false };
+}
+
+export function resolveName(map: Map<string, ResourceInfo>, id: string): ResolvedName {
+  return resolved(map.get(id)?.name, id);
 }
 
 export function useEndpointName(id: string): ResolvedName {
-  return resolve(useResourceIndex().endpoints, id);
+  return resolveName(useResourceIndex().endpoints, id);
 }
 
 export function useDestinationName(id: string): ResolvedName {
-  return resolve(useResourceIndex().destinations, id);
+  return resolveName(useResourceIndex().destinations, id);
+}
+
+export function useProjectName(id: string): ResolvedName {
+  return resolved(useResourceIndex().projects.get(id), id);
+}
+
+const byName = (a: { name: string }, b: { name: string }) => a.name.localeCompare(b.name);
+
+export function useProjectOptions(): { id: string; name: string }[] {
+  return [...useResourceIndex().projects].map(([id, name]) => ({ id, name })).sort(byName);
+}
+
+/** Revoked and disabled endpoints are included: their past events remain listable. */
+export function useEndpointOptions(projectId?: string): (ResourceInfo & { id: string })[] {
+  return [...useResourceIndex().endpoints]
+    .map(([id, info]) => ({ id, ...info }))
+    .filter((endpoint) => !projectId || endpoint.projectId === projectId)
+    .sort(byName);
 }

@@ -10,7 +10,12 @@ import { getSession } from "@/features/session/session-store";
 import { LiveProvider, useLive } from "@/features/live/live-context";
 import { LiveToggle } from "@/features/live/LiveToggle";
 
-const health = { "GET /health": { json: { status: "ok" } } };
+const health = {
+  "GET /health": { json: { status: "ok" } },
+  // The Events screen and its name index load behind most routes.
+  "GET /api/v1/events": { json: { items: [], next_cursor: null } },
+  "GET /api/v1/projects": { json: { items: [], next_cursor: null } },
+};
 
 describe("sidebar", () => {
   it("lists Events, Deliveries, Dashboard, Projects and marks Projects active on /endpoints/:id", async () => {
@@ -85,7 +90,7 @@ describe("health indicator", () => {
     ["degraded", { status: 503, problem: problemBody(503, "db") }, "Database unavailable"],
     ["unreachable", { networkError: true }, "API unreachable"],
   ])("renders %s", async (_name, response, text) => {
-    stubFetch({ "GET /health": response });
+    stubFetch({ ...health, "GET /health": response });
     seedSession();
     renderApp({ route: "/events" });
     const header = await screen.findByRole("banner");
@@ -93,7 +98,7 @@ describe("health indicator", () => {
   });
 
   it("starts as Checking…", async () => {
-    stubFetch({ "GET /health": { json: { status: "ok" }, delayMs: 200 } });
+    stubFetch({ ...health, "GET /health": { json: { status: "ok" }, delayMs: 200 } });
     seedSession();
     renderApp({ route: "/events" });
     const header = await screen.findByRole("banner");

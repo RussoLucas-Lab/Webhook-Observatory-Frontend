@@ -7,7 +7,12 @@ import { problemBody, stubFetch } from "@/test/fetch";
 import { renderApp } from "@/test/render";
 import { seedSession } from "@/test/session";
 
-const health = { "GET /health": { json: { status: "ok" } } };
+const health = {
+  "GET /health": { json: { status: "ok" } },
+  // The Events screen and its name index load behind most routes.
+  "GET /api/v1/events": { json: { items: [], next_cursor: null } },
+  "GET /api/v1/projects": { json: { items: [], next_cursor: null } },
+};
 
 describe("routing and session guard", () => {
   it("shows Connect at / without a session", async () => {

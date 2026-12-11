@@ -7,7 +7,7 @@ const twMerge = extendTailwindMerge({
   extend: {
     theme: {
       text: ["label", "badge", "ui", "dialog-title", "title", "connect-title", "kpi"],
-      animate: ["wo-pulse", "wo-pulse-slow"],
+      animate: ["wo-pulse", "wo-pulse-slow", "wo-row-new"],
     },
   },
 });
