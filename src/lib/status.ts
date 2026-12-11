@@ -126,7 +126,8 @@ export function statusToneVar(tone: StatusTone): string {
 }
 
 type DeliveryLike = Pick<Schemas["DeliveryRead"], "status">;
-type DestinationLike = Pick<Schemas["DestinationRead"], "status">;
+/** The name index only knows the status as a string. */
+type DestinationLike = { status: string };
 
 /** `destination` is `undefined` while its name is still being resolved. */
 export function isPaused(delivery: DeliveryLike, destination?: DestinationLike): boolean {

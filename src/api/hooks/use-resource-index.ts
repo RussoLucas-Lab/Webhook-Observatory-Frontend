@@ -21,7 +21,7 @@ interface Page<T> {
   next_cursor: string | null;
 }
 
-async function fetchAll<T>(path: string, signal: AbortSignal): Promise<T[]> {
+export async function fetchAll<T>(path: string, signal: AbortSignal): Promise<T[]> {
   const items: T[] = [];
   let cursor: string | null = null;
   do {
@@ -96,6 +96,20 @@ export function useResourceIndex() {
     isLoading: projects.isPending || endpoints.pending || destinations.pending,
     isError: projects.isError,
   };
+}
+
+/**
+ * Every destination of one project. Shares its cache entry with the resource index, so
+ * `fresh` (refetch on mount even if cached) also corrects names and statuses elsewhere.
+ */
+export function useProjectDestinations(projectId: string, { fresh = false } = {}) {
+  return useQuery({
+    queryKey: queryKeys.projects.destinations(projectId, { all: true }),
+    queryFn: ({ signal }) =>
+      fetchAll<Schemas["DestinationRead"]>(`/api/v1/projects/${projectId}/destinations`, signal),
+    staleTime: RESOURCE_INDEX_STALE_MS,
+    refetchOnMount: fresh ? "always" : true,
+  });
 }
 
 export interface ResolvedName {

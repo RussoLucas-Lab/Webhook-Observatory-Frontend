@@ -1,6 +1,5 @@
 import { ScreenPlaceholder } from "./ScreenPlaceholder";
 
-export const EventDetailScreen = () => <ScreenPlaceholder title="Event" detail />;
 export const DeliveriesScreen = () => <ScreenPlaceholder title="Deliveries" />;
 export const DeliveryDetailScreen = () => <ScreenPlaceholder title="Delivery" detail />;
 export const DashboardScreen = () => <ScreenPlaceholder title="Dashboard" />;

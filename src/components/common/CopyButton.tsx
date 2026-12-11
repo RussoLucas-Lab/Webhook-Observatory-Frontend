@@ -8,10 +8,11 @@ interface CopyButtonProps {
   value: string;
   /** Names what gets copied, e.g. "Copy request id". */
   label: string;
+  disabled?: boolean;
   className?: string;
 }
 
-export function CopyButton({ value, label, className }: CopyButtonProps) {
+export function CopyButton({ value, label, disabled, className }: CopyButtonProps) {
   const [result, setResult] = useState<"copied" | "failed" | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
@@ -37,9 +38,10 @@ export function CopyButton({ value, label, className }: CopyButtonProps) {
       <button
         type="button"
         aria-label={label}
+        disabled={disabled}
         onClick={() => void copy()}
         className={cn(
-          "inline-flex min-h-6 min-w-6 cursor-pointer items-center justify-center rounded-xs text-fg-faint outline-none hover:bg-surface-selected hover:text-fg focus-visible:ring-2 focus-visible:ring-ring",
+          "inline-flex min-h-6 min-w-6 cursor-pointer disabled:pointer-events-none disabled:opacity-50 items-center justify-center rounded-xs text-fg-faint outline-none hover:bg-surface-selected hover:text-fg focus-visible:ring-2 focus-visible:ring-ring",
           result === "copied" && "text-status-succeeded",
           result === "failed" && "text-status-dead",
           className,

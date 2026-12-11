@@ -12,6 +12,9 @@ describe("queryKeys", () => {
     expect(startsWith(queryKeys.projects.endpoints("p1"), queryKeys.projects.detail("p1"))).toBe(
       true,
     );
+    expect(
+      startsWith(queryKeys.endpoints.destinations("e1"), queryKeys.endpoints.detail("e1")),
+    ).toBe(true);
     expect(startsWith(queryKeys.events.deliveries("e1"), queryKeys.events.detail("e1"))).toBe(true);
     expect(startsWith(queryKeys.events.head({}), queryKeys.events.lists())).toBe(true);
     expect(startsWith(queryKeys.deliveries.attempts("d1"), queryKeys.deliveries.all)).toBe(true);

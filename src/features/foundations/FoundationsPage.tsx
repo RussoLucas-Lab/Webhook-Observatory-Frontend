@@ -11,6 +11,7 @@ import { FilterChip } from "@/components/common/FilterChip";
 import { LoadMore } from "@/components/common/LoadMore";
 import { HttpStatus } from "@/components/common/HttpStatus";
 import { IdChip } from "@/components/common/IdChip";
+import { JsonViewer } from "@/components/common/JsonViewer";
 import { KeyValueTable } from "@/components/common/KeyValueTable";
 import { MetaGrid } from "@/components/common/MetaGrid";
 import { NotFoundState } from "@/components/common/NotFoundState";
@@ -21,8 +22,10 @@ import { SectionCard } from "@/components/common/SectionCard";
 import { SegmentedControl } from "@/components/common/SegmentedControl";
 import { SkeletonCard, SkeletonLines, SkeletonTable } from "@/components/common/Skeletons";
 import { StatusBadge } from "@/components/common/StatusBadge";
+import { TextViewer } from "@/components/common/TextViewer";
 import { Timestamp } from "@/components/common/Timestamp";
 import { Button } from "@/components/ui/button";
+import { parseJsonTree } from "@/lib/json-tokens";
 import {
   ATTEMPT_OUTCOMES,
   DELIVERY_STATUSES,
@@ -60,6 +63,13 @@ const TOKENS = [
   "status-neutral",
   "replay-border",
   "replay-fg",
+  "syntax-key",
+  "syntax-string",
+  "syntax-number",
+  "syntax-boolean",
+  "syntax-null",
+  "syntax-punctuation",
+  "syntax-line-number",
 ];
 
 const BADGES: { kind: StatusKind; values: readonly string[] }[] = [
@@ -69,6 +79,10 @@ const BADGES: { kind: StatusKind; values: readonly string[] }[] = [
   { kind: "endpoint", values: ENDPOINT_STATUSES },
   { kind: "destination", values: DESTINATION_STATUSES },
 ];
+
+const SAMPLE_JSON =
+  '{"id":"evt_1QF8aK2","livemode":false,"total":48250.75,"big":12345678901234567890,"customer":{"name":"Alex","address":{"city":"Córdoba"}},"items":[{"sku":"KB-75","tags":["hardware"]},{"sku":"CBL","tags":[]}],"coupon":null}';
+const SAMPLE_TREE = parseJsonTree(SAMPLE_JSON);
 
 const WINDOWS = ["1h", "24h", "7d"].map((value) => ({ value, label: value }));
 
@@ -174,6 +188,13 @@ export default function FoundationsPage() {
         <LoadMore hasMore onLoadMore={() => {}} />
         <LoadMore hasMore loading onLoadMore={() => {}} />
         <LoadMore hasMore error="The API answered 500." onLoadMore={() => {}} />
+      </SectionCard>
+
+      <SectionCard title="Body viewers">
+        <div className="grid grid-cols-2 gap-4">
+          <JsonViewer tree={SAMPLE_TREE} />
+          <TextViewer text={SAMPLE_JSON} />
+        </div>
       </SectionCard>
 
       <SectionCard title="Headers">

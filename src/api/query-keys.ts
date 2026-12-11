@@ -19,6 +19,9 @@ export const queryKeys = {
   endpoints: {
     all: ["endpoints"] as const,
     detail: (id: string) => ["endpoints", "detail", id] as const,
+    /** Destinations linked to the endpoint. */
+    destinations: (id: string, params: Params = {}) =>
+      ["endpoints", "detail", id, "destinations", params] as const,
   },
   destinations: {
     all: ["destinations"] as const,
