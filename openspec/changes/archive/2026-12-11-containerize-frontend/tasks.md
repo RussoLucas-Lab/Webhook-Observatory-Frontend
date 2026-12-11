@@ -21,8 +21,8 @@
 - [x] 4.1 Build the image with and without `--build-arg VITE_API_BASE_URL=...` and confirm both succeed
 - [x] 4.2 Run the container with `-p 8080:8080` and verify with `curl -I`: `/` and `/events/<uuid>` return 200 HTML with `no-cache`; an existing asset returns the immutable cache header and gzip; `/assets/does-not-exist.js` returns 404; security headers on `/` and an asset; no nginx version in `Server`
 - [x] 4.3 Verify the image has no `node`, `node_modules`, `src/` or `.env*` files, and nginx workers do not run as root
-- [ ] 4.4 Verify `docker inspect` reports `healthy`, and that the Connect screen prefills the build-arg URL and connects to a backend whose `CORS_ORIGINS` includes `http://localhost:8080` without console errors
-  - Partial: `healthy`, default prefill in the browser and build-arg URL in the bundle verified. Connecting to a real backend is pending (its `CORS_ORIGINS` does not include the container origin).
+- [x] 4.4 Verify `docker inspect` reports `healthy`, and that the Connect screen prefills the build-arg URL and connects to a backend whose `CORS_ORIGINS` includes `http://localhost:8080` without console errors
+  - Verified on `http://127.0.0.1:5173` instead of port 8080 (used by the backend stack's `httpbin`): `healthy`, default prefill, no console errors on the Connect screen, and the user confirmed signing in against the real backend. The build-arg URL was checked in the built bundle.
 
 ## 5. CI
 
