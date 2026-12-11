@@ -24,7 +24,7 @@ tokens only (no hard-coded hex), following the prototype's dimensions (sidebar a
 
 #### Scenario: Content inside the shell
 - **WHEN** a connected user opens `/events`
-- **THEN** the sidebar, the top bar and the Events placeholder are visible
+- **THEN** the sidebar, the top bar and the Events screen (heading "Events") are visible
 
 ### Requirement: Sidebar navigation
 The sidebar SHALL show the product mark and "Observatory", then the nav items in this order: Events, Deliveries,
