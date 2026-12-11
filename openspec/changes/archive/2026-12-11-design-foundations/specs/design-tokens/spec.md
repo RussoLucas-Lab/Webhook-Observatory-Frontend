@@ -1,0 +1,67 @@
+## ADDED Requirements
+
+### Requirement: Project token set in CSS variables
+`src/styles/globals.css` SHALL define a single dark-only `:root` token set with the Webhook Observatory values from
+`docs/DESIGN_HANDOFF.md` §1, prefixed `--wo-`: surfaces (bg, surface, surface-raised, surface-hover, surface-nav,
+surface-selected), borders (border, border-subtle, border-control, border-strong), text levels (text,
+text-secondary, text-muted, text-faint, text-fainter), accent, link and link-hover, status tones (succeeded, dead,
+retry, processing, pending, paused, neutral), banner sets (danger, warning, paused, info; each bg, border, fg) and
+the replay tag (border, fg). These SHALL be the only hex colour values in the repository's source.
+
+#### Scenario: Status tokens match the handoff
+- **WHEN** the token file is inspected
+- **THEN** `--wo-status-succeeded` is `#3fb97f`, `--wo-status-dead` is `#f0525e`, `--wo-status-retry` is `#e5a43b`, `--wo-status-processing` is `#4aa3ff`, `--wo-status-pending` is `#8b929c`, `--wo-status-paused` is `#a78bfa` and `--wo-status-neutral` is `#6b7078`
+
+#### Scenario: Dark only
+- **WHEN** the token file is inspected
+- **THEN** there is exactly one colour token set, `color-scheme` is `dark`, and no light-theme or `.dark`-scoped variable set exists
+
+#### Scenario: No hex colours outside the token layer
+- **WHEN** `npm run test` runs
+- **THEN** a guard test scanning `src/**/*.{ts,tsx}` (excluding the generated `src/api/schema.ts`) finds no hex colour literal, and fails naming the file if one is added
+
+### Requirement: shadcn variables alias project tokens
+Every shadcn variable SHALL be defined as a reference to a `--wo-*` token, not as a literal colour, so shadcn
+primitives render with the project palette. This covers `--background`, `--foreground`, `--card`, `--popover`,
+`--primary`, `--secondary`, `--muted`, `--accent`, `--destructive`, `--border`, `--input`, `--ring`, `--chart-*` and
+`--sidebar-*`.
+
+#### Scenario: Primary uses the brand accent
+- **WHEN** a shadcn `Button` with the default variant renders
+- **THEN** its background resolves to `--wo-accent` and its focus ring to `--wo-accent`
+
+#### Scenario: shadcn accent is a surface, not the brand colour
+- **WHEN** the token file is inspected
+- **THEN** `--accent` references a surface token (`--wo-surface-selected`) and `--primary` references `--wo-accent`
+
+### Requirement: Tokens exposed as Tailwind utilities
+The `@theme inline` block SHALL expose project tokens as Tailwind colours (surfaces, borders, `fg` text levels,
+`link`, `status-*`, `banner-*`, `replay-*`), radii (`xs` 4 px, `sm` 5 px, `md` 6 px, `lg` 8 px, `xl` 10 px),
+typography sizes (label 11 px, badge 11.5 px, ui 13 px, dialog title 15 px, title 16 px, connect title 20 px, KPI
+22 px) and the `wo-pulse` animations, so components style with utilities such as `bg-surface-raised`,
+`text-status-dead`, `bg-status-dead/10`, `rounded-lg`, `text-label`.
+
+#### Scenario: Status utility with opacity
+- **WHEN** a component uses `bg-status-retry/10 border-status-retry/25 text-status-retry`
+- **THEN** the build emits those classes resolving to the retry token with the given alpha
+
+### Requirement: Typography and fonts
+The app SHALL load Geist (400, 500, 600) and Geist Mono (400, 500) self-hosted from `@fontsource/geist-sans` and
+`@fontsource/geist-mono`, with no request to a third-party font host. `font-sans` SHALL resolve to Geist and
+`font-mono` to Geist Mono, each with a system fallback, and the body text SHALL be 13 px with 1.45 line height.
+
+#### Scenario: Offline font loading
+- **WHEN** `npm run build` completes
+- **THEN** the Geist font files are emitted under `dist/` and no file in `dist/` references `fonts.googleapis.com` or `fonts.gstatic.com`
+
+#### Scenario: Monospace utility
+- **WHEN** an element has the `font-mono` class
+- **THEN** its computed font family starts with the Geist Mono family
+
+### Requirement: Motion respects reduced-motion
+The pulse animations (`wo-pulse` 1.2 s for processing/in-progress glyphs, 1.6 s variant for live dots) SHALL only
+run when the user has not requested reduced motion.
+
+#### Scenario: Reduced motion
+- **WHEN** the user agent reports `prefers-reduced-motion: reduce`
+- **THEN** pulsing status glyphs render static at full opacity

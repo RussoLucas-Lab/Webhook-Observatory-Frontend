@@ -2,6 +2,7 @@ import { lazy, Suspense } from "react";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { RouterProvider } from "react-router";
 import { queryClient } from "@/api/query-client";
+import { TooltipProvider } from "@/components/ui/tooltip";
 import { router } from "@/routes/router";
 
 const ReactQueryDevtools = import.meta.env.DEV
@@ -13,7 +14,9 @@ const ReactQueryDevtools = import.meta.env.DEV
 export default function App() {
   return (
     <QueryClientProvider client={queryClient}>
-      <RouterProvider router={router} />
+      <TooltipProvider>
+        <RouterProvider router={router} />
+      </TooltipProvider>
       {ReactQueryDevtools ? (
         <Suspense fallback={null}>
           <ReactQueryDevtools initialIsOpen={false} />
