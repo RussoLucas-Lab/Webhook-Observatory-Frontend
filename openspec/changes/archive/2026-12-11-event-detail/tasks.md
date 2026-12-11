@@ -218,7 +218,7 @@
 - [x] 8.2 Optional UI check without an API key: Playwright `page.route` stubs serving the §12 detail. Check the
   layout against the prototype (header, meta grid, the 1.25fr / 1fr split, tab bar toolbar) and keyboard paths
   (tabs, JSON toggles, delivery rows, dialog radio group, focus trap and return)
-- [ ] 8.3 Manual check against the running backend (seed via Bruno/curl, `ALLOW_PRIVATE_DESTINATIONS=true`):
+- [x] 8.3 Manual check against the running backend (seed via Bruno/curl, `ALLOW_PRIVATE_DESTINATIONS=true`):
   - JSON, text, binary and empty bodies, plus a ~1 MiB body (the first paint isn't blocked)
   - Download filenames
   - `[REDACTED]` headers
