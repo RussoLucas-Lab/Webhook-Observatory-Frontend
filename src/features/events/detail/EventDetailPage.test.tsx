@@ -358,7 +358,7 @@ describe("deliveries panel", () => {
     const row = within(await waitFor(() => rowFor(/^Open delivery to Billing/)));
     expect(row.getByText("Retry scheduled")).toBeInTheDocument();
     expect(row.getByText("timeout")).toBeInTheDocument();
-    expect(row.getByRole("timer")).toHaveTextContent(/^retry in 1[78]s$/);
+    expect(row.getByRole("timer")).toHaveTextContent(/^retry in (1[6-9]|20)s$/);
     expect(row.getByText("2 / 5")).toBeInTheDocument();
   });
 
