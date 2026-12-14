@@ -12,3 +12,7 @@ coverage
 .DS_Store
 Thumbs.db
 npm-debug.log*
+
+# Third-party agent skills (tracked in skills-lock.json)
+.agents/
+.claude/skills/modern-web-guidance
