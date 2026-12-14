@@ -38,3 +38,41 @@ describe("SegmentedControl", () => {
     expect(onValueChange).not.toHaveBeenCalled();
   });
 });
+
+describe("SegmentedControl with a disabled option", () => {
+  function setupDisabled() {
+    const onValueChange = vi.fn();
+    renderWithProviders(
+      <SegmentedControl
+        aria-label="Bucket"
+        value="hour"
+        options={[
+          { value: "hour", label: "Hour" },
+          { value: "day", label: "Day", disabled: true, reason: "Day needs a longer window." },
+        ]}
+        onValueChange={onValueChange}
+      />,
+    );
+    return { onValueChange, user: userEvent.setup() };
+  }
+
+  it("cannot be clicked, and gives its reason", async () => {
+    const { onValueChange, user } = setupDisabled();
+    const day = screen.getByRole("radio", { name: "Day" });
+
+    await user.click(day);
+    expect(onValueChange).not.toHaveBeenCalled();
+    expect(day).toBeDisabled();
+    expect(day).toHaveAttribute("title", "Day needs a longer window.");
+    expect(screen.getByRole("radiogroup", { name: "Bucket" })).toHaveAccessibleDescription(
+      "Day needs a longer window.",
+    );
+  });
+
+  it("is skipped by the arrow keys", async () => {
+    const { user } = setupDisabled();
+    await user.tab();
+    await user.keyboard("{ArrowRight}");
+    expect(screen.getByRole("radio", { name: "Hour" })).toHaveFocus();
+  });
+});

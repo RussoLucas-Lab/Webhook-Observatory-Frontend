@@ -440,3 +440,71 @@ export const statsOverview: Schemas["StatsOverview"] = {
     latency_ms: { avg: 182.4, p95: 941.0, sample_count: 284 },
   },
 };
+
+/** §12 statistics timeseries. */
+const statusCounts = (
+  counts: Partial<Schemas["DeliveryStatusCounts"]> = {},
+): Schemas["DeliveryStatusCounts"] => ({
+  pending: 0,
+  processing: 0,
+  retry_scheduled: 0,
+  succeeded: 0,
+  dead_letter: 0,
+  cancelled: 0,
+  ...counts,
+});
+
+const bucket = (
+  start: string,
+  events_received = 0,
+  counts: Partial<Schemas["DeliveryStatusCounts"]> = {},
+): Schemas["TimeseriesBucket"] => {
+  const by_status = statusCounts(counts);
+  const total = Object.values(by_status).reduce((sum, n) => sum + n, 0);
+  return { start, events_received, deliveries: { total, by_status } };
+};
+
+export const statsTimeseries: Schemas["StatsTimeseries"] = {
+  from: "2026-12-10T12:00:00Z",
+  to: "2026-12-10T15:00:00Z",
+  bucket: "hour",
+  buckets: [
+    bucket("2026-12-10T12:00:00Z", 4, { succeeded: 8 }),
+    bucket("2026-12-10T13:00:00Z"),
+    bucket("2026-12-10T14:00:00Z", 6, {
+      pending: 1,
+      processing: 1,
+      retry_scheduled: 2,
+      succeeded: 6,
+      dead_letter: 2,
+    }),
+  ],
+};
+
+/** A window with no activity. */
+export const emptyStatsOverview: Schemas["StatsOverview"] = {
+  from: statsOverview.from,
+  to: statsOverview.to,
+  events_received: 0,
+  deliveries: { total: 0, by_status: statusCounts(), success_rate: null },
+  attempts: { total: 0, retries: 0, latency_ms: { avg: null, p95: null, sample_count: 0 } },
+};
+
+/** Zero-filled, UTC-aligned buckets covering `from` to `to`, like the API builds them. */
+export function timeseries({
+  from,
+  to,
+  bucket: size,
+}: {
+  from: string;
+  to: string;
+  bucket: "hour" | "day";
+}): Schemas["StatsTimeseries"] {
+  const step = size === "hour" ? 3_600_000 : 86_400_000;
+  const end = Date.parse(to);
+  const buckets: Schemas["TimeseriesBucket"][] = [];
+  for (let start = Math.floor(Date.parse(from) / step) * step; start < end; start += step) {
+    buckets.push(bucket(new Date(start).toISOString().replace(".000Z", "Z")));
+  }
+  return { from, to, bucket: size, buckets };
+}

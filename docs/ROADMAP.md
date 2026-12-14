@@ -147,14 +147,14 @@ right after P0, once the GitHub remote existed, instead of waiting for P11.
 
 ---
 
-## P7 — Dashboard · `dashboard`
+## P7 — Dashboard · `dashboard` ✅ done (2026-12-14)
 
 - Controls: 1h / 24h / 7d, hour / day bucket, one endpoint **or** one destination filter.
 - KPIs from `stats/overview` (null-safe "—", `sample_count` subtle).
 - Stacked bar chart from `stats/timeseries` (Recharts, status tokens, partial first/last buckets dimmed,
   events received line), with the "counted by current status" note.
 - "Needs attention": latest `GET /deliveries?status=dead_letter`, links to the delivery sheet.
-- Guard the 744-bucket limit (e.g. 7d + hour = 168, fine; disable invalid combos).
+- Guard the 744-bucket limit (e.g. 7d + hour = up to 169, fine; disable invalid combos).
 
 **Tests:** KPI derivations (open deliveries, retries ratio, nulls), timeseries → chart data transform.
 

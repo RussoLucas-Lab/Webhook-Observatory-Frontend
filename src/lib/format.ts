@@ -95,3 +95,36 @@ export function httpStatusClass(code: Maybe<number>): HttpStatusClass {
   if (typeof code !== "number" || !(code >= 100 && code < 600)) return "none";
   return `${Math.floor(code / 100)}xx` as HttpStatusClass;
 }
+
+const COUNT = new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 });
+
+/** Whole number with commas between thousands, whatever the runtime locale. */
+export function formatCount(n: Maybe<number>): string {
+  return isSize(n) ? COUNT.format(n) : EMPTY_VALUE;
+}
+
+/**
+ * A ratio from 0 to 1 as a percentage with one decimal. Only 1 and 0 give "100%" and "0%":
+ * rounding must never hide a failure or a success.
+ */
+export function formatPercent(ratio: Maybe<number>): string {
+  if (!isSize(ratio) || ratio > 1) return EMPTY_VALUE;
+  if (ratio === 0 || ratio === 1) return `${ratio * 100}%`;
+  return `${Math.min(99.9, Math.max(0.1, ratio * 100)).toFixed(1)}%`;
+}
+
+/** `HH:mm` in UTC. */
+export function formatUtcHour(iso: Maybe<string>): string {
+  const time = parseTime(iso);
+  return time === null ? EMPTY_VALUE : new Date(time).toISOString().slice(11, 16);
+}
+
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+/** `MMM DD` in UTC, with an English month. */
+export function formatUtcDay(iso: Maybe<string>): string {
+  const time = parseTime(iso);
+  if (time === null) return EMPTY_VALUE;
+  const date = new Date(time);
+  return `${MONTHS[date.getUTCMonth()]} ${pad(date.getUTCDate())}`;
+}
