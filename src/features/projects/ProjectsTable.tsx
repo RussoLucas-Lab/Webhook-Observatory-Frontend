@@ -10,8 +10,8 @@ import {
 } from "@/components/ui/table";
 import { EMPTY_VALUE } from "@/lib/format";
 import { cn } from "@/lib/utils";
-import { RowLink } from "./RowLink";
-import { CELL, HEAD, HEAD_ROW, ROW } from "./table-classes";
+import { RowLink } from "@/components/common/RowLink";
+import { CELL, HEAD, HEAD_ROW, ROW } from "@/components/common/table-classes";
 
 export function ProjectsTable({ projects }: { projects: components["schemas"]["ProjectRead"][] }) {
   return (

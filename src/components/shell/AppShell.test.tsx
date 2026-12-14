@@ -21,7 +21,13 @@ const health = {
 
 describe("sidebar", () => {
   it("lists Events, Deliveries, Dashboard, Projects and marks Projects active on /endpoints/:id", async () => {
-    stubFetch(health);
+    stubFetch({
+      ...health,
+      "GET /api/v1/endpoints/e1000000-0000-4000-8000-000000000001": {
+        status: 404,
+        problem: problemBody(404, "Endpoint not found."),
+      },
+    });
     seedSession();
     renderApp({ route: "/endpoints/e1000000-0000-4000-8000-000000000001" });
     const nav = await screen.findByRole("navigation", { name: "Main" });

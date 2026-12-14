@@ -570,6 +570,17 @@ export const revokedEndpoint: Schemas["EndpointRead"] = {
   revoked_at: "2026-12-07T16:45:10.220000Z",
 };
 
+/** The token of `createdEndpoint`: long enough not to appear anywhere by chance. */
+export const CREATED_TOKEN = "Ab3dE9xQhT7kLmN2pQrS5uVwXyZ0aBcDeFgHiJkLmNo";
+
+/** §12 create response of `activeEndpoint`, without a secret: the only one with the token. */
+export const createdEndpoint: Schemas["EndpointCreated"] = {
+  ...activeEndpoint,
+  has_signature_secret: false,
+  token: CREATED_TOKEN,
+  ingest_url: `http://localhost:8000/ingest/${CREATED_TOKEN}`,
+};
+
 export const sampleEndpoints = [activeEndpoint, disabledEndpoint, revokedEndpoint];
 export const sampleDestinations = [activeDestination, disabledDestination];
 

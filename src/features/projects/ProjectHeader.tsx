@@ -5,15 +5,16 @@ import { useForm } from "react-hook-form";
 import { isApiError } from "@/api/errors";
 import { useUpdateProject } from "@/api/hooks/use-projects";
 import type { components } from "@/api/schema";
+import { readSubmitError, type SubmitFailure } from "@/api/submit-error";
+import { SubmitFailureBanner } from "@/components/common/FormErrors";
 import { Button } from "@/components/ui/button";
-import { ProjectFields, SubmitFailureBanner } from "./ProjectFields";
+import { ProjectFields } from "./ProjectFields";
 import {
+  PROJECT_FIELDS,
   projectSchema,
-  readSubmitError,
   toFormValues,
   toProjectPatch,
   type ProjectFormValues,
-  type SubmitFailure,
 } from "./project-form";
 
 type Project = components["schemas"]["ProjectRead"];
@@ -52,7 +53,7 @@ function EditForm({ base, onDone, onNotFound }: EditFormProps) {
           onNotFound();
           return;
         }
-        const result = readSubmitError(error, setError);
+        const result = readSubmitError(error, setError, PROJECT_FIELDS);
         setFailure(result.failure);
         if (result.focus) setFocus(result.focus);
       },

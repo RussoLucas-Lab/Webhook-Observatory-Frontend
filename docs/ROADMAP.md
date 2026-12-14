@@ -169,7 +169,7 @@ right after P0, once the GitHub remote existed, instead of waiting for P11.
 
 ---
 
-## P9 — Endpoints · `endpoints`
+## P9 — Endpoints · `endpoints` ✅ done (2026-12-14)
 
 - Create form (name, optional signature secret, signature header default `X-Signature`, dedup header), opened by
   "New endpoint" at the right of the project's tabs (Endpoints tab).
@@ -193,6 +193,8 @@ right after P0, once the GitHub remote existed, instead of waiting for P11.
   value, "•••• set", remove = `null`).
 - "New destination" at the right of the project's tabs (Destinations tab) replaces the API request in the setup
   guide's destination step. Invalidate `projects.destinations(id)` after creating.
+- Remove the `project-resources` requirement "Creating endpoints and destinations through the API", and reuse the
+  shared form helpers (`src/api/submit-error.ts`, `FormErrors`, `RowLink`, `table-classes`).
 - Send `url` only if changed; pending "Checking DNS…" state (~3 s); server URL errors inline via `loc`.
 - Disable switch with "waiting deliveries will be paused" confirmation.
 - Deliveries to this destination with status tabs; help text on what the destination receives.

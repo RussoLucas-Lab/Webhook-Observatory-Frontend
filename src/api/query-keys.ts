@@ -35,6 +35,8 @@ export const queryKeys = {
     list: (params: Params = {}) => ["events", "list", params] as const,
     /** The polled first page. Nested under `lists()` so invalidation covers it. */
     head: (params: Params = {}) => ["events", "list", "head", params] as const,
+    /** A short, non-paginated read of the newest ones. Also covered by `lists()`. */
+    latest: (params: Params = {}) => ["events", "list", "latest", params] as const,
     detail: (id: string) => ["events", "detail", id] as const,
     deliveries: (id: string) => ["events", "detail", id, "deliveries"] as const,
   },

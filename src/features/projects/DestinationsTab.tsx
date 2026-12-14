@@ -15,8 +15,8 @@ import { formatDuration } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { PaginatedCard } from "./PaginatedCard";
 import { ResourceEmpty } from "./ResourceEmpty";
-import { RowLink } from "./RowLink";
-import { CELL, HEAD, HEAD_ROW, MONO, ROW } from "./table-classes";
+import { RowLink } from "@/components/common/RowLink";
+import { CELL, HEAD, HEAD_ROW, MONO, ROW } from "@/components/common/table-classes";
 
 const COLUMNS = ["Name", "URL", "Status", "Timeout", "Max attempts", "Auth header", "Created"];
 
@@ -73,14 +73,25 @@ function DestinationsTable({
   );
 }
 
-export function DestinationsTab({ projectId }: { projectId: string }) {
+interface DestinationsTabProps {
+  projectId: string;
+  onCreateEndpoint: (opener: HTMLElement) => void;
+}
+
+export function DestinationsTab({ projectId, onCreateEndpoint }: DestinationsTabProps) {
   const list = useProjectDestinationsInfinite(projectId);
   return (
     <PaginatedCard
       list={list}
       errorTitle="Could not load destinations"
       columns={COLUMNS.length}
-      empty={<ResourceEmpty projectId={projectId} title="No destinations yet" />}
+      empty={
+        <ResourceEmpty
+          projectId={projectId}
+          title="No destinations yet"
+          onCreateEndpoint={onCreateEndpoint}
+        />
+      }
     >
       {(destinations) => <DestinationsTable destinations={destinations} />}
     </PaginatedCard>

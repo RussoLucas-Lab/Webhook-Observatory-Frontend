@@ -3,6 +3,8 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { useNavigate } from "react-router";
 import { useCreateProject } from "@/api/hooks/use-projects";
+import { readSubmitError, type SubmitFailure } from "@/api/submit-error";
+import { SubmitFailureBanner } from "@/components/common/FormErrors";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -12,13 +14,12 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { ProjectFields, SubmitFailureBanner } from "./ProjectFields";
+import { ProjectFields } from "./ProjectFields";
 import {
+  PROJECT_FIELDS,
   projectSchema,
-  readSubmitError,
   toProjectCreate,
   type ProjectFormValues,
-  type SubmitFailure,
 } from "./project-form";
 
 interface NewProjectDialogProps {
@@ -56,7 +57,7 @@ export function NewProjectDialog({ open, onClose, openerRef }: NewProjectDialogP
         void navigate(`/projects/${project.id}`);
       },
       onError: (error) => {
-        const result = readSubmitError(error, setError);
+        const result = readSubmitError(error, setError, PROJECT_FIELDS);
         setFailure(result.failure);
         if (result.focus) setFocus(result.focus);
       },
