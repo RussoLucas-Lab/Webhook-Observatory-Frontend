@@ -160,7 +160,7 @@ right after P0, once the GitHub remote existed, instead of waiting for P11.
 
 ---
 
-## P8 — Projects · `projects`
+## P8 — Projects · `projects` ✅ done (2026-12-14)
 
 - Projects list + "New project" dialog (name, description), field errors from 422.
 - Project detail: inline edit (PATCH only changed fields), tabs Endpoints / Destinations / Events (pre-filtered).
@@ -171,7 +171,11 @@ right after P0, once the GitHub remote existed, instead of waiting for P11.
 
 ## P9 — Endpoints · `endpoints`
 
-- Create form (name, optional signature secret, signature header default `X-Signature`, dedup header).
+- Create form (name, optional signature secret, signature header default `X-Signature`, dedup header), opened by
+  "New endpoint" at the right of the project's tabs (Endpoints tab).
+- Replaces what P8 shows in the setup guide instead: the endpoint step's API request (by the same action) and the
+  link step's (by a link to the endpoint's screen). Modify, then remove, the `project-resources` requirement
+  "Creating endpoints and destinations through the API". Invalidate `projects.endpoints(id)` after creating.
 - **One-time dialog**: ingest URL + token + curl example, copy buttons, strong warning, closes only on
   "I've copied it"; never stored or cached (remove from the query cache).
 - Endpoint detail: enable/disable switch, masked ingest URL, signature card (set/replace/remove secret;
@@ -187,6 +191,8 @@ right after P0, once the GitHub remote existed, instead of waiting for P11.
 
 - Create and edit form: name, URL, timeout (1000–30000), max attempts (1–10), auth header (name + write-only
   value, "•••• set", remove = `null`).
+- "New destination" at the right of the project's tabs (Destinations tab) replaces the API request in the setup
+  guide's destination step. Invalidate `projects.destinations(id)` after creating.
 - Send `url` only if changed; pending "Checking DNS…" state (~3 s); server URL errors inline via `loc`.
 - Disable switch with "waiting deliveries will be paused" confirmation.
 - Deliveries to this destination with status tabs; help text on what the destination receives.

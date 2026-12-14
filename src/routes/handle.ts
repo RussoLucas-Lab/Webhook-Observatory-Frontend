@@ -9,6 +9,8 @@ export interface RouteHandle {
   crumb: string;
   /** Detail routes show "<Section> / <short id>" and read `params.id`. */
   detail?: boolean;
+  /** What `params.id` names, when the breadcrumb can show its cached name instead. */
+  resource?: "project";
 }
 
 export function isRouteHandle(value: unknown): value is RouteHandle {

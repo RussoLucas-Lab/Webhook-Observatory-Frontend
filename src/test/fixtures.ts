@@ -508,3 +508,82 @@ export function timeseries({
   }
   return { from, to, bucket: size, buckets };
 }
+
+/** §12 projects, newest first. */
+export const paymentsProject: Schemas["ProjectRead"] = {
+  id: "1c8f4b2e-6a3d-4c9e-8f10-2b7d5e9a0c31",
+  name: "Payments",
+  description: "Provider webhooks",
+  created_at: "2026-12-10T14:05:11.384120Z",
+  updated_at: "2026-12-10T14:05:11.384120Z",
+};
+
+export const shopProject: Schemas["ProjectRead"] = {
+  id: "5d1a7c90-3b2e-4f41-9a86-0c7d2e8b4a12",
+  name: "Shop",
+  description: null,
+  created_at: "2026-12-10T14:01:07.220315Z",
+  updated_at: "2026-12-10T14:01:07.220315Z",
+};
+
+export const sampleProjects = [paymentsProject, shopProject];
+
+export const activeEndpoint: Schemas["EndpointRead"] = {
+  id: "7a2e9d14-0b5c-4f3a-9e61-4c8d1a7f2b90",
+  project_id: paymentsProject.id,
+  name: "orders",
+  token_prefix: "Ab3dE9xQ",
+  status: "active",
+  signature_header: "X-Signature",
+  has_signature_secret: true,
+  event_id_header: "X-Event-Id",
+  created_at: "2026-12-09T10:00:00.120000Z",
+  updated_at: "2026-12-09T10:00:00.120000Z",
+  revoked_at: null,
+};
+
+export const disabledEndpoint: Schemas["EndpointRead"] = {
+  id: "c94b1f60-2d7a-4a8e-b3c5-6e0f9d2a1b47",
+  project_id: paymentsProject.id,
+  name: "refunds (sandbox)",
+  token_prefix: "Qm7rT2wK",
+  status: "disabled",
+  signature_header: "X-Signature",
+  has_signature_secret: false,
+  event_id_header: null,
+  created_at: "2026-12-08T09:12:44.500100Z",
+  updated_at: "2026-12-09T18:30:02.000410Z",
+  revoked_at: null,
+};
+
+export const revokedEndpoint: Schemas["EndpointRead"] = {
+  id: "e1d70a35-8c42-4b19-9f2d-37a6c5b0e814",
+  project_id: paymentsProject.id,
+  name: "legacy",
+  token_prefix: "Xz9pLm4N",
+  status: "revoked",
+  signature_header: "X-Hub-Signature-256",
+  has_signature_secret: true,
+  event_id_header: null,
+  created_at: "2026-12-04T11:00:00.000900Z",
+  updated_at: "2026-12-07T16:45:10.220000Z",
+  revoked_at: "2026-12-07T16:45:10.220000Z",
+};
+
+export const sampleEndpoints = [activeEndpoint, disabledEndpoint, revokedEndpoint];
+export const sampleDestinations = [activeDestination, disabledDestination];
+
+export const projectsPage = (
+  items: Schemas["ProjectRead"][],
+  next_cursor: string | null = null,
+): Schemas["Page_ProjectRead_"] => ({ items, next_cursor });
+
+export const endpointsPage = (
+  items: Schemas["EndpointRead"][],
+  next_cursor: string | null = null,
+): Schemas["Page_EndpointRead_"] => ({ items, next_cursor });
+
+export const destinationsPage = (
+  items: Schemas["DestinationRead"][],
+  next_cursor: string | null = null,
+): Schemas["Page_DestinationRead_"] => ({ items, next_cursor });
