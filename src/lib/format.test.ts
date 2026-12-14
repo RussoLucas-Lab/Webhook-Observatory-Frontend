@@ -6,6 +6,7 @@ import {
   formatDuration,
   formatRelative,
   formatUtc,
+  formatUtcTime,
   httpStatusClass,
   shortId,
 } from "./format";
@@ -83,6 +84,17 @@ describe("formatUtc", () => {
   it("is independent of the runtime time zone", () => {
     expect(formatUtc("2026-12-10T14:05:11.384120Z")).toBe("2026-12-10 14:05:11 UTC");
     expect(formatUtc("2026-12-10T23:30:00-03:00")).toBe("2026-12-11 02:30:00 UTC");
+  });
+});
+
+describe("formatUtcTime", () => {
+  it("returns the UTC time of day with milliseconds, dropping extra digits", () => {
+    expect(formatUtcTime("2026-12-10T14:10:00.500123Z")).toBe("14:10:00.500");
+    expect(formatUtcTime("2026-12-10T23:30:00-03:00")).toBe("02:30:00.000");
+  });
+
+  it.each([null, undefined, "", "not a date"])("renders a placeholder for %j", (value) => {
+    expect(formatUtcTime(value)).toBe(EMPTY_VALUE);
   });
 });
 

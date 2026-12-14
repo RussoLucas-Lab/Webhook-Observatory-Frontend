@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { useQueries, useQuery } from "@tanstack/react-query";
 import { request } from "@/api/client";
 import { queryKeys } from "@/api/query-keys";
@@ -101,13 +102,20 @@ export function useResourceIndex() {
 /**
  * Every destination of one project. Shares its cache entry with the resource index, so
  * `fresh` (refetch on mount even if cached) also corrects names and statuses elsewhere.
+ * `projectId` may still be unknown: no request is sent until it is.
  */
-export function useProjectDestinations(projectId: string, { fresh = false } = {}) {
+export function useProjectDestinations(projectId: string | undefined, { fresh = false } = {}) {
+  const [mountedAt] = useState(() => Date.now());
   return useQuery({
-    queryKey: queryKeys.projects.destinations(projectId, { all: true }),
+    queryKey: queryKeys.projects.destinations(projectId ?? "", { all: true }),
     queryFn: ({ signal }) =>
       fetchAll<Schemas["DestinationRead"]>(`/api/v1/projects/${projectId}/destinations`, signal),
-    staleTime: RESOURCE_INDEX_STALE_MS,
+    enabled: projectId !== undefined,
+    // For a project resolved after mounting: data cached before then is stale, data the
+    // index has only just loaded is not requested again.
+    staleTime: fresh
+      ? (query) => (query.state.dataUpdatedAt < mountedAt ? 0 : RESOURCE_INDEX_STALE_MS)
+      : RESOURCE_INDEX_STALE_MS,
     refetchOnMount: fresh ? "always" : true,
   });
 }

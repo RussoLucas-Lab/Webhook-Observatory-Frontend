@@ -1,4 +1,4 @@
-import { waitFor } from "@testing-library/react";
+import { act, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it } from "vitest";
 import { activeDestination, disabledDestination } from "@/test/fixtures";
 import { stubFetch } from "@/test/fetch";
@@ -67,5 +67,46 @@ describe("useProjectDestinations", () => {
         queryClient: index.queryClient,
       }).result.current.destinations.get(activeDestination.id)?.status,
     ).toBe("disabled");
+  });
+
+  const useResolved = (projectId: string | undefined) =>
+    useProjectDestinations(projectId, { fresh: true });
+
+  it("sends nothing while the project is unknown", async () => {
+    const { calls } = setup(() => [activeDestination]);
+    const { result } = renderHookWithProviders(() => useResolved(undefined));
+    await act(() => Promise.resolve());
+    expect(result.current.fetchStatus).toBe("idle");
+    expect(calls).toHaveLength(0);
+  });
+
+  it("requests once when a cold index resolves the project", async () => {
+    const { destinationCalls } = setup(() => [activeDestination]);
+    const { result } = renderHookWithProviders(() => {
+      const index = useResourceIndex();
+      return useResolved(index.destinations.get(activeDestination.id)?.projectId);
+    });
+    await waitFor(() => expect(result.current.data).toHaveLength(1));
+    await act(() => Promise.resolve());
+    expect(destinationCalls()).toBe(1);
+  });
+
+  it("refreshes once when the project is resolved after mounting, from a warm index", async () => {
+    const { destinationCalls } = setup(() => [activeDestination]);
+    const index = renderHookWithProviders(() => useResourceIndex());
+    await waitFor(() => expect(destinationCalls()).toBe(1));
+    await waitFor(() => expect(index.result.current.destinations.size).toBe(1));
+    await new Promise((resolve) => setTimeout(resolve, 5));
+
+    const resolved: { projectId?: string } = {};
+    const late = renderHookWithProviders(() => useResolved(resolved.projectId), {
+      queryClient: index.queryClient,
+    });
+    resolved.projectId = PROJECT;
+    late.rerender();
+    await waitFor(() => expect(destinationCalls()).toBe(2));
+    late.rerender();
+    await act(() => Promise.resolve());
+    expect(destinationCalls()).toBe(2);
   });
 });

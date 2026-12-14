@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Info } from "lucide-react";
 import { Banner } from "@/components/common/Banner";
+import { ConfirmDialog } from "@/components/common/ConfirmDialog";
 import { Countdown } from "@/components/common/Countdown";
 import { DeliveryRatio } from "@/components/common/DeliveryRatio";
 import { EmptyState } from "@/components/common/EmptyState";
@@ -104,6 +105,7 @@ const SAMPLE_SUMMARY = {
 /** Development-only reference for tokens and atoms. */
 export default function FoundationsPage() {
   const [timeWindow, setTimeWindow] = useState("24h");
+  const [confirmOpen, setConfirmOpen] = useState(false);
   const [opened] = useState(() => ({
     past: new Date(Date.now() - 120_000).toISOString(),
     future: new Date(Date.now() + 90_000).toISOString(),
@@ -155,6 +157,7 @@ export default function FoundationsPage() {
           <IdChip id={SAMPLE_ID} />
           <Timestamp value={opened.past} />
           <Countdown target={opened.future} prefix="retry in" />
+          <Timestamp value={opened.past} display="clock" />
           {[200, 302, 429, 503, null].map((code) => (
             <HttpStatus key={String(code)} code={code} />
           ))}
@@ -167,6 +170,18 @@ export default function FoundationsPage() {
           <Button size="sm" variant="outline">
             Outline
           </Button>
+          <Button size="sm" variant="destructive" onClick={() => setConfirmOpen(true)}>
+            Confirm dialog
+          </Button>
+          <ConfirmDialog
+            open={confirmOpen}
+            onOpenChange={setConfirmOpen}
+            title="Delete this sample?"
+            description="Nothing is deleted: this only shows the dialog."
+            confirmLabel="Delete sample"
+            dismissLabel="Keep sample"
+            onConfirm={() => setConfirmOpen(false)}
+          />
         </div>
       </SectionCard>
 

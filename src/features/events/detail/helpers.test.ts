@@ -17,7 +17,7 @@ import {
 import { classifyBody, downloadFilename, isJsonContentType } from "./body";
 import { deliveryTiming } from "./delivery-timing";
 import { hasOpenDeliveries, shouldPoll } from "./polling";
-import { buildReplayOptions, preselect } from "./replay-options";
+import { buildReplayOptions, preselect, preselectDestination } from "./replay-options";
 
 describe("classifyBody", () => {
   it("classifies every body kind", () => {
@@ -203,6 +203,12 @@ describe("replay options", () => {
 
   it("preselects nothing without an active linked destination", () => {
     expect(preselect(buildReplayOptions(destinations, new Set()), [])).toBeNull();
+  });
+
+  it("preselects a given destination only when it is active, without a fallback", () => {
+    expect(preselectDestination(options, "d-crm")).toBe("d-crm");
+    expect(preselectDestination(options, "d-wh")).toBeNull();
+    expect(preselectDestination(options, "d-missing")).toBeNull();
   });
 
   it("preselects nothing when every destination is disabled", () => {

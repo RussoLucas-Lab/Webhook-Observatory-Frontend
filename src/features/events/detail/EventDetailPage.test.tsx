@@ -79,6 +79,8 @@ function setup({
     [PROJECT_DESTINATIONS]: destinations,
     [`GET /api/v1/endpoints/${ENDPOINT}/destinations`]: linked,
     [DETAIL]: detail,
+    [`GET /api/v1/deliveries/${deadLetterDelivery.id}`]: { json: deadLetterDelivery },
+    [`GET /api/v1/deliveries/${deadLetterDelivery.id}/attempts`]: { json: { items: [] } },
     ...routes,
   });
   const app = renderApp({ route });
@@ -382,8 +384,10 @@ describe("deliveries panel", () => {
     button.focus();
     await user.keyboard("{Enter}");
     await waitFor(() =>
-      expect(router.state.location.pathname).toBe(`/deliveries/${deadLetterDelivery.id}`),
+      expect(router.state.location.search).toBe(`?delivery=${deadLetterDelivery.id}`),
     );
+    expect(router.state.location.pathname).toBe(`/events/${ID}`);
+    expect(screen.getByRole("dialog", { name: "Delivery d1000001" })).toBeInTheDocument();
   });
 });
 

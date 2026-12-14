@@ -107,7 +107,7 @@ right after P0, once the GitHub remote existed, instead of waiting for P11.
 
 ---
 
-## P4 — Event detail and replay · `event-detail`
+## P4 — Event detail and replay · `event-detail✅`
 
 - Header + meta grid; Replay primary action.
 - Body tab: JSON pretty view with collapse + raw toggle, copy, **Download** via fetch + blob
@@ -123,7 +123,7 @@ right after P0, once the GitHub remote existed, instead of waiting for P11.
 
 ---
 
-## P5 — Delivery detail · `delivery-detail`
+## P5 — Delivery detail · `delivery-detail✅`
 
 - Side sheet from any list + full page at `/deliveries/:id` (same component).
 - Header: badge (with derived paused), destination, event link, attempts n/max, created/completed,
