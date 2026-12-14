@@ -34,27 +34,13 @@ interface ApiRequest {
   note: string;
 }
 
-/** Until the app can create these itself, the guide says how the API does. */
+/** Until the app can create destinations itself, the guide says how the API does. */
 function apiRequest(step: StepId, projectId: string): ApiRequest | null {
-  switch (step) {
-    case "endpoint":
-      return {
-        line: `POST /api/v1/projects/${projectId}/endpoints`,
-        note: "Send a name. The response shows the ingest URL only once, so save it.",
-      };
-    case "destination":
-      return {
-        line: `POST /api/v1/projects/${projectId}/destinations`,
-        note: "Send a name and a url.",
-      };
-    case "link":
-      return {
-        line: "PUT /api/v1/endpoints/{endpoint_id}/destinations/{destination_id}",
-        note: "Events received before the link are not forwarded.",
-      };
-    case "project":
-      return null;
-  }
+  if (step !== "destination") return null;
+  return {
+    line: `POST /api/v1/projects/${projectId}/destinations`,
+    note: "Send a name and a url.",
+  };
 }
 
 function RequestLine({ request }: { request: ApiRequest }) {
@@ -72,7 +58,7 @@ function RequestLine({ request }: { request: ApiRequest }) {
 
 interface SetupGuideProps {
   steps: readonly SetupStep[];
-  /** Fills the API requests; without it none is shown. */
+  /** Fills the API request; without it none is shown. */
   projectId?: string;
   /** The control of a step, shown while it is the current one. */
   actions?: Partial<Record<StepId, ReactNode>>;

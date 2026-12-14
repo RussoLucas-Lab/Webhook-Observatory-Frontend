@@ -1,14 +1,11 @@
-import type { UseFormSetError } from "react-hook-form";
 import { z } from "zod";
-import { isApiError, isNetworkError, type ApiError, type ApiFieldError } from "@/api/errors";
-import { applyToForm } from "@/api/problem";
 import type { components } from "@/api/schema";
 
 type Schemas = components["schemas"];
 
 export const NAME_MAX = 120;
 
-const FIELDS = ["name", "description"] as const;
+export const PROJECT_FIELDS = ["name", "description"] as const;
 
 /**
  * Checks only: nothing is transformed, so an edit can tell whether a field was touched.
@@ -60,38 +57,4 @@ export function toProjectPatch(
     if (description !== null || shown.description !== "") patch.description = description;
   }
   return patch;
-}
-
-export type SubmitFailure =
-  /** A 422 message that has no field to go under. */
-  | { kind: "rejected"; error: ApiError; unmatched: ApiFieldError[] }
-  /** No response: the request may or may not have been applied. */
-  | { kind: "unknown" }
-  | { kind: "failed"; error: Error };
-
-interface SubmitError {
-  /** What to show above the buttons, if the fields don't say it all. */
-  failure: SubmitFailure | null;
-  /** The first field with a server error, to move the focus there. */
-  focus: (typeof FIELDS)[number] | null;
-}
-
-/** Puts a failed create or update where the user sees it. */
-export function readSubmitError(
-  error: Error,
-  setError: UseFormSetError<ProjectFormValues>,
-): SubmitError {
-  if (!isApiError(error)) {
-    return {
-      failure: isNetworkError(error) ? { kind: "unknown" } : { kind: "failed", error },
-      focus: null,
-    };
-  }
-  if (error.status !== 422) return { failure: { kind: "failed", error }, focus: null };
-  const { fields, unmatched } = applyToForm(setError, error, FIELDS);
-  const focus = FIELDS.find((field) => field in fields) ?? null;
-  return {
-    failure: unmatched.length > 0 || !focus ? { kind: "rejected", error, unmatched } : null,
-    focus,
-  };
 }

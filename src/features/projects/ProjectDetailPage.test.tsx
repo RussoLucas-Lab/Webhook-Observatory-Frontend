@@ -408,10 +408,13 @@ describe("setup guide", () => {
   const steps = () =>
     within(screen.getByRole("list", { name: "Setup steps" })).getAllByRole("listitem");
   const guide = () => screen.findByRole("list", { name: "Setup steps" });
-  const noCreateButtons = () =>
+  const noDestinationButton = () =>
     expect(
-      screen.queryByRole("button", { name: /new endpoint|new destination|^link/i }),
+      screen.queryByRole("button", { name: /new destination|create destination/i }),
     ).not.toBeInTheDocument();
+  const noApiRequest = () =>
+    expect(screen.queryByRole("button", { name: "Copy API request" })).not.toBeInTheDocument();
+  const createButton = () => screen.queryByRole("button", { name: "Create endpoint" });
   const empty = {
     endpoints: { json: endpointsPage([]) },
     destinations: { json: destinationsPage([]) },
@@ -421,16 +424,17 @@ describe("setup guide", () => {
     ["", "No endpoints yet"],
     ["?tab=destinations", "No destinations yet"],
     ["?tab=events", "No events yet"],
-  ])("points a new project (%s) at the endpoint request", async (search, title) => {
-    setup({ route: `/projects/${ID}${search}`, ...empty });
+  ])("offers to create the first endpoint of a new project (%s)", async (search, title) => {
+    const { user } = setup({ route: `/projects/${ID}${search}`, ...empty });
     expect(await screen.findByText(title)).toBeInTheDocument();
     await guide();
     await waitFor(() => expect(steps()[1]).toHaveAttribute("aria-current", "step"));
     expect(steps()[0]).toHaveTextContent("(Done)");
-    expect(steps()[1]).toHaveTextContent(`POST /api/v1/projects/${ID}/endpoints`);
-    expect(steps()[1]).toHaveTextContent("only once");
-    expect(screen.getByRole("button", { name: "Copy API request" })).toBeInTheDocument();
-    noCreateButtons();
+    noApiRequest();
+    noDestinationButton();
+
+    await user.click(createButton()!);
+    expect(await screen.findByRole("dialog", { name: "New endpoint" })).toBeInTheDocument();
   });
 
   it("shows the destination request when only destinations are missing", async () => {
@@ -441,17 +445,36 @@ describe("setup guide", () => {
     await guide();
     await waitFor(() => expect(steps()[2]).toHaveAttribute("aria-current", "step"));
     expect(steps()[2]).toHaveTextContent(`POST /api/v1/projects/${ID}/destinations`);
-    noCreateButtons();
+    expect(screen.getByRole("button", { name: "Copy API request" })).toBeInTheDocument();
+    expect(createButton()).not.toBeInTheDocument();
+    noDestinationButton();
   });
 
-  it("points at the link when nothing is linked", async () => {
-    setup({ route: `/projects/${ID}?tab=events` });
+  it("sends to the newest active endpoint to link", async () => {
+    setup({
+      route: `/projects/${ID}?tab=events`,
+      endpoints: { json: endpointsPage([disabledEndpoint, activeEndpoint]) },
+    });
     await guide();
     expect(steps()[3]).toHaveAttribute("aria-current", "step");
-    expect(steps()[3]).toHaveTextContent(
-      "PUT /api/v1/endpoints/{endpoint_id}/destinations/{destination_id}",
+    expect(screen.getByRole("link", { name: "Link a destination to orders" })).toHaveAttribute(
+      "href",
+      `/endpoints/${activeEndpoint.id}`,
     );
-    noCreateButtons();
+    expect(createButton()).not.toBeInTheDocument();
+    noApiRequest();
+    noDestinationButton();
+  });
+
+  it("sends to the newest endpoint when none is active", async () => {
+    setup({
+      route: `/projects/${ID}?tab=events`,
+      endpoints: { json: endpointsPage([revokedEndpoint, disabledEndpoint]) },
+    });
+    await guide();
+    expect(
+      screen.getByRole("link", { name: `Link a destination to ${disabledEndpoint.name}` }),
+    ).toBeInTheDocument();
   });
 
   it("is not shown once everything is done", async () => {
@@ -468,6 +491,7 @@ describe("setup guide", () => {
     });
     await guide();
     await waitFor(() => expect(steps()[2]).toHaveTextContent("(Not checked)"));
+    expect(createButton()).toBeInTheDocument();
     expect(screen.queryByText("Destinations broke")).not.toBeInTheDocument();
   });
 

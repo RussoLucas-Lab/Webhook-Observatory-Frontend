@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type Ref } from "react";
 import { Check, Copy, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -10,9 +10,12 @@ interface CopyButtonProps {
   label: string;
   disabled?: boolean;
   className?: string;
+  /** For a caller that has to say more than the icon, e.g. how to copy by hand. */
+  onResult?: (result: "copied" | "failed") => void;
+  ref?: Ref<HTMLButtonElement>;
 }
 
-export function CopyButton({ value, label, disabled, className }: CopyButtonProps) {
+export function CopyButton({ value, label, disabled, className, onResult, ref }: CopyButtonProps) {
   const [result, setResult] = useState<"copied" | "failed" | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
@@ -27,6 +30,7 @@ export function CopyButton({ value, label, disabled, className }: CopyButtonProp
       next = "failed";
     }
     setResult(next);
+    onResult?.(next);
     clearTimeout(timer.current);
     timer.current = setTimeout(() => setResult(null), FEEDBACK_MS);
   }
@@ -36,6 +40,7 @@ export function CopyButton({ value, label, disabled, className }: CopyButtonProp
   return (
     <span className="inline-flex">
       <button
+        ref={ref}
         type="button"
         aria-label={label}
         disabled={disabled}

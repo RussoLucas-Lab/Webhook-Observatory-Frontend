@@ -1,5 +1,6 @@
 import { useQueries } from "@tanstack/react-query";
 import { linkedDestinationsOptions } from "@/api/hooks/use-event-detail";
+import type { components } from "@/api/schema";
 import {
   useProjectDestinationsInfinite,
   useProjectEndpointsInfinite,
@@ -17,8 +18,15 @@ import {
 /** What a tab has just loaded is not requested a second time by its guide. */
 const JUST_LOADED_MS = 1000;
 
+export interface SetupProgress {
+  steps: SetupStep[];
+  pending: boolean;
+  /** The endpoint the link step sends to: the newest active one that was checked. */
+  linkTarget: components["schemas"]["EndpointRead"] | undefined;
+}
+
 /** The setup steps of an existing project, checked against the API. */
-export function useSetupProgress(projectId: string): { steps: SetupStep[]; pending: boolean } {
+export function useSetupProgress(projectId: string): SetupProgress {
   const endpoints = useProjectEndpointsInfinite(projectId, { staleTime: JUST_LOADED_MS });
   const destinations = useProjectDestinationsInfinite(projectId, { staleTime: JUST_LOADED_MS });
 
@@ -44,6 +52,7 @@ export function useSetupProgress(projectId: string): { steps: SetupStep[]; pendi
   });
 
   return {
+    linkTarget: candidates.find((item) => item.status === "active") ?? candidates[0],
     steps: buildSetupSteps({ project: "done", endpoint, destination, link }),
     pending:
       endpoints.isPending ||
