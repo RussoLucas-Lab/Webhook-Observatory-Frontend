@@ -1,0 +1,60 @@
+## ADDED Requirements
+
+### Requirement: Setup steps
+The setup guide SHALL be an ordered list of four steps with a short explanation each: create a project, create an endpoint,
+create a destination, link them. Each step SHALL be done, to do, or unknown:
+- **Project:** done inside a project, to do in an empty projects list.
+- **Endpoint:** done when a loaded endpoint is not revoked. When all loaded endpoints are revoked and there are more pages, it
+  SHALL be unknown.
+- **Destination:** done when the project has any destination, also a disabled one.
+- **Link:** done when one of the checked endpoints has a destination.
+
+The first step that isn't done SHALL be the current one, unless an earlier step is unknown. The state SHALL be given in text
+for assistive technology, not only by icon or colour, and the current step SHALL be marked as such. A step whose check is
+loading or failed SHALL be unknown, without an error message.
+
+#### Scenario: New project
+- **WHEN** a project has no endpoints and no destinations
+- **THEN** the project step is done, the endpoint step is the current one, and the other two are to do
+
+#### Scenario: Only a revoked endpoint
+- **WHEN** the project's only endpoint is revoked
+- **THEN** the endpoint step is not done
+
+#### Scenario: Failed check
+- **WHEN** the destinations request fails while the guide is shown in the Endpoints tab
+- **THEN** the destination step has no done mark, and the guide shows no error
+
+### Requirement: Where the guide is shown
+The guide SHALL be shown only inside empty states:
+- the projects list without projects, with a "Create project" button in the current step that opens the New project dialog
+- the Endpoints tab without endpoints, and the Destinations tab without destinations
+- the Events tab without events, when a step is not done
+
+When every step is done, the empty Events tab SHALL show the Events list's "No events yet" instead.
+
+#### Scenario: First run
+- **WHEN** a connected user opens `/projects` on a new instance and activates "Create project"
+- **THEN** the New project dialog opens
+
+#### Scenario: Endpoints without destinations
+- **WHEN** the project has endpoints and no destinations
+- **THEN** the Endpoints tab shows only its table, and the Destinations tab shows the guide with the destination step as the
+  current one
+
+#### Scenario: Setup complete, no events
+- **WHEN** the project has a linked endpoint and no events
+- **THEN** the Events tab shows "No events yet" without the guide
+
+### Requirement: Link check
+The link step SHALL be checked only in the Events tab, when it has no events and the endpoint and destination steps are done,
+with `GET /api/v1/endpoints/<id>/destinations` for at most the 5 newest loaded endpoints that are not revoked. If none of them has a
+destination and the project has more such endpoints or more pages, the step SHALL be unknown.
+
+#### Scenario: Not linked
+- **WHEN** the project has one active endpoint and one destination, not linked, and no events
+- **THEN** the Events tab shows the guide with the link step as the current one
+
+#### Scenario: Events exist
+- **WHEN** the project has events
+- **THEN** no request for linked destinations is sent
