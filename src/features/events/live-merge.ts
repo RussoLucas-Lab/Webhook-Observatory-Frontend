@@ -1,17 +1,12 @@
 /** Pure helpers that combine the polled first page with the pages already loaded. */
 import type { components } from "@/api/schema";
+import { compareInstants, hasGap as hasListGap, newIds } from "@/features/live/live-list";
 
 type EventSummary = components["schemas"]["EventSummary"];
 
 /** Newest first, ties by id. UTC ISO strings of different precision don't compare as text. */
 function newestFirst(a: EventSummary, b: EventSummary): number {
-  return compareTime(b.received_at, a.received_at) || b.id.localeCompare(a.id);
-}
-
-/** Microsecond-safe: `Date.parse` alone would drop the last three digits. */
-function compareTime(a: string, b: string): number {
-  const micros = (iso: string) => (/\.(\d+)/.exec(iso)?.[1] ?? "").padEnd(6, "0").slice(3, 6);
-  return Date.parse(a) - Date.parse(b) || micros(a).localeCompare(micros(b));
+  return compareInstants(b.received_at, a.received_at) || b.id.localeCompare(a.id);
 }
 
 /**
@@ -28,22 +23,14 @@ export function mergeEvents(
   return [...byId.values()].sort(newestFirst);
 }
 
-export function newIds(previous: ReadonlySet<string>, merged: readonly EventSummary[]): string[] {
-  return merged.filter((event) => !previous.has(event.id)).map((event) => event.id);
-}
+export { newIds };
 
-/** More events arrived than fit in one page: merging would leave a silent hole. */
 export function hasGap(
   head: readonly EventSummary[],
   loaded: readonly EventSummary[],
   limit: number,
 ): boolean {
-  const newestLoaded = loaded[0];
-  const oldestHead = head[head.length - 1];
-  if (!newestLoaded || !oldestHead || head.length < limit) return false;
-  const known = new Set(loaded.map((event) => event.id));
-  if (head.some((event) => known.has(event.id))) return false;
-  return compareTime(oldestHead.received_at, newestLoaded.received_at) > 0;
+  return hasListGap(head, loaded, limit, (event) => event.received_at);
 }
 
 export interface LiveView {

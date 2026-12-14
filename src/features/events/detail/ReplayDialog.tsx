@@ -236,6 +236,8 @@ interface ReplayDialogProps {
   onOpenChange: (open: boolean) => void;
   /** Radix only restores focus to a `DialogTrigger`; this dialog has none. */
   returnFocusRef?: RefObject<HTMLElement | null>;
+  /** For callers whose target may be gone by the time the dialog closes. */
+  onRestoreFocus?: () => void;
 }
 
 export function ReplayDialog({
@@ -244,6 +246,7 @@ export function ReplayDialog({
   open,
   onOpenChange,
   returnFocusRef,
+  onRestoreFocus,
 }: ReplayDialogProps) {
   const queryClient = useQueryClient();
   const navigate = useNavigate();
@@ -326,7 +329,8 @@ export function ReplayDialog({
         showCloseButton={!replay.isPending}
         onCloseAutoFocus={(focusEvent) => {
           focusEvent.preventDefault();
-          returnFocusRef?.current?.focus();
+          if (onRestoreFocus) onRestoreFocus();
+          else returnFocusRef?.current?.focus();
         }}
       >
         <DialogHeader>

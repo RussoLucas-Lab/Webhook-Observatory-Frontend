@@ -14,6 +14,8 @@ const health = {
   "GET /health": { json: { status: "ok" } },
   // The Events screen and its name index load behind most routes.
   "GET /api/v1/events": { json: { items: [], next_cursor: null } },
+  "GET /api/v1/deliveries": { json: { items: [], next_cursor: null } },
+  "GET /api/v1/stats/overview": { status: 500 },
   "GET /api/v1/projects": { json: { items: [], next_cursor: null } },
 };
 

@@ -18,6 +18,7 @@ describe("queryKeys", () => {
     expect(startsWith(queryKeys.events.deliveries("e1"), queryKeys.events.detail("e1"))).toBe(true);
     expect(startsWith(queryKeys.events.head({}), queryKeys.events.lists())).toBe(true);
     expect(startsWith(queryKeys.deliveries.attempts("d1"), queryKeys.deliveries.all)).toBe(true);
+    expect(startsWith(queryKeys.deliveries.head({}), queryKeys.deliveries.lists())).toBe(true);
     expect(startsWith(queryKeys.stats.overview({}), queryKeys.stats.all)).toBe(true);
   });
 

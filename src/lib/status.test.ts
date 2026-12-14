@@ -98,7 +98,7 @@ describe("paused and countdown", () => {
       expect(isPaused({ status }, destination)).toBe(paused);
       expect(deliveryDisplayStatus({ status }, destination)).toBe(paused ? "paused" : status);
       expect(hasCountdown({ status }, destination)).toBe(
-        status === "retry_scheduled" || (status === "pending" && !paused),
+        (status === "pending" || status === "retry_scheduled") && !paused,
       );
     }
   });

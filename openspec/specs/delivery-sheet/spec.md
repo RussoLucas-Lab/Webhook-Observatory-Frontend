@@ -5,7 +5,7 @@ TBD - created by archiving change delivery-detail. Update Purpose after archive.
 ## Requirements
 ### Requirement: Sheet state in the URL
 A host page SHALL show the delivery sheet when its URL has a `delivery` search parameter with a valid UUID. The event
-detail SHALL be a host page.
+detail and the Deliveries list SHALL be host pages.
 - Opening a delivery SHALL add the parameter with a new history entry and keep the page's other parameters.
 - Closing (close button, Escape, outside click) SHALL go back to the entry the sheet was opened from. If the page was
   loaded with the parameter already present, closing SHALL remove the parameter by replacing the entry.
@@ -18,6 +18,10 @@ detail SHALL be a host page.
 #### Scenario: Close leaves no extra entry
 - **WHEN** the user goes from the Events list to an event, opens the sheet, closes it and presses Back
 - **THEN** the Events list is shown
+
+#### Scenario: Deliveries list as host
+- **WHEN** the user opens a delivery from `/deliveries?status=dead_letter` and closes the sheet
+- **THEN** the URL is `/deliveries?status=dead_letter` again, and the list still has its loaded pages
 
 #### Scenario: Shared link
 - **WHEN** a connected user opens `/events/<id>?delivery=<delivery id>` directly and closes the sheet
@@ -44,12 +48,18 @@ The header SHALL include a close button and an "Open full page" link to `/delive
 
 ### Requirement: Sheet focus and layering
 - The sheet SHALL be a modal dialog with an accessible name that includes the delivery's short id.
-- Focus SHALL move into it when it opens, and back to the control that opened it when it closes.
+- Focus SHALL move into it when it opens, and back to the control that opened it when it closes. In the Deliveries list,
+  if that control no longer exists, the focus SHALL go to the selected status tab.
 - Dialogs opened from the sheet (cancel, replay) SHALL stack above it. Escape SHALL close only the topmost one.
 
 #### Scenario: Focus returns to the row
 - **WHEN** the user opens the sheet from a delivery row with the keyboard and presses Escape
 - **THEN** the sheet closes and that row has the focus
+
+#### Scenario: Row gone when the sheet closes
+- **WHEN** the sheet was opened from the Pending tab, the delivery succeeds, its row leaves the list, and the user closes
+  the sheet
+- **THEN** the Pending tab has the focus
 
 #### Scenario: Escape in a nested dialog
 - **WHEN** the cancel confirmation is open above the sheet and the user presses Escape

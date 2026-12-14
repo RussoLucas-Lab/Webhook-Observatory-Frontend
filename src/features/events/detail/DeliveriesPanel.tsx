@@ -1,39 +1,15 @@
 import { resolveName, useResourceIndex } from "@/api/hooks/use-resource-index";
 import type { components } from "@/api/schema";
-import { Countdown } from "@/components/common/Countdown";
 import { EmptyState } from "@/components/common/EmptyState";
 import { ErrorCodeChip } from "@/components/common/ErrorCodeChip";
 import { ReplayTag } from "@/components/common/ReplayTag";
 import { SectionCard } from "@/components/common/SectionCard";
 import { StatusBadge } from "@/components/common/StatusBadge";
-import { Timestamp } from "@/components/common/Timestamp";
 import { EMPTY_VALUE } from "@/lib/format";
 import { deliveryDisplayStatus, getStatusMeta } from "@/lib/status";
-import { deliveryTiming } from "./delivery-timing";
+import { DeliveryTimingCell } from "@/features/deliveries/DeliveryTimingCell";
 
 type Delivery = components["schemas"]["DeliveryRead"];
-
-function TimingCell({
-  delivery,
-  destination,
-}: {
-  delivery: Delivery;
-  destination?: { status: string };
-}) {
-  const timing = deliveryTiming(delivery, destination);
-  switch (timing.kind) {
-    case "countdown":
-      return <Countdown target={timing.target} prefix={timing.prefix} />;
-    case "paused":
-      return <span className="text-status-paused">paused</span>;
-    case "processing":
-      return <span className="text-status-processing">in progress</span>;
-    case "completed":
-      return <Timestamp value={timing.at} />;
-    case "none":
-      return <span className="text-fg-muted">{EMPTY_VALUE}</span>;
-  }
-}
 
 interface DeliveriesPanelProps {
   deliveries: readonly Delivery[];
@@ -87,7 +63,7 @@ export function DeliveriesPanel({ deliveries, onOpen }: DeliveriesPanelProps) {
                       <span>{EMPTY_VALUE}</span>
                     )}
                     <span className="relative z-10 ml-auto">
-                      <TimingCell delivery={delivery} destination={destination} />
+                      <DeliveryTimingCell delivery={delivery} destination={destination} />
                     </span>
                   </div>
                 </li>
