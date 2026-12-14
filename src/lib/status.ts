@@ -141,10 +141,12 @@ export function deliveryDisplayStatus(
   return isPaused(delivery, destination) ? "paused" : delivery.status;
 }
 
-/** Whether `next_attempt_at` is meaningful enough to count down to. */
+/**
+ * Whether `next_attempt_at` is meaningful enough to count down to. The worker skips disabled
+ * destinations, so a paused delivery never has a countdown.
+ */
 export function hasCountdown(delivery: DeliveryLike, destination?: DestinationLike): boolean {
-  if (delivery.status === "retry_scheduled") return true;
-  return delivery.status === "pending" && !isPaused(delivery, destination);
+  return canCancel(delivery.status) && !isPaused(delivery, destination);
 }
 
 export function isRecovered(summary: Schemas["DeliverySummary"]): boolean {

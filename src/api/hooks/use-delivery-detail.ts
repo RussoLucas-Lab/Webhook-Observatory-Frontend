@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { queryOptions, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { request } from "@/api/client";
 import { isApiError, isNetworkError } from "@/api/errors";
 import { eventDetailOptions } from "@/api/hooks/use-event-detail";
@@ -17,14 +17,20 @@ function pollInterval(delivery: Delivery | undefined, error: unknown, live: bool
   return shouldPoll(delivery && { deliveries: [delivery] }, error, live) ? EVENT_POLL_MS : false;
 }
 
-/** Refetched every 2 s while open and Live is on. An invalid id never sends a request. */
-export function useDelivery(id: string) {
-  const { live } = useLive();
-  return useQuery({
+export function deliveryDetailOptions(id: string) {
+  return queryOptions({
     queryKey: queryKeys.deliveries.detail(id),
     queryFn: ({ signal }) => request<Delivery>("GET", `/api/v1/deliveries/${id}`, { signal }),
+  });
+}
+
+/** Refetched every 2 s while open and Live is on. An invalid id never sends a request. */
+export function useDelivery(id: string, { poll = true } = {}) {
+  const { live } = useLive();
+  return useQuery({
+    ...deliveryDetailOptions(id),
     enabled: isUuid(id),
-    refetchInterval: (query) => pollInterval(query.state.data, query.state.error, live),
+    refetchInterval: (query) => pollInterval(query.state.data, query.state.error, live && poll),
     refetchIntervalInBackground: false,
   });
 }
@@ -91,25 +97,32 @@ export function useCancelDelivery(delivery: Pick<Delivery, "id" | "event_id">) {
       const stale = isApiError(error)
         ? error.status === 404 || error.status === 409
         : isNetworkError(error);
-      if (stale) invalidate(queryKey);
+      if (!stale) return;
+      invalidate(queryKey);
+      // The listed status may be out of date too.
+      invalidate(queryKeys.deliveries.lists());
     },
   });
 }
+
+type ReplaySource = Pick<Delivery, "id" | "event_id">;
 
 /**
  * The delivery's event, needed by the Replay dialog. Loaded on demand, from the cache when
  * present, because it includes the body.
  */
-export function useLoadEventForReplay(delivery: Pick<Delivery, "id" | "event_id">) {
+export function useLoadEventForReplay(delivery?: ReplaySource) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: () => queryClient.ensureQueryData(eventDetailOptions(delivery.event_id)),
+    // A list passes the delivery to `mutate`; the detail fixes it up front.
+    mutationFn: (target: ReplaySource | void) =>
+      queryClient.ensureQueryData(eventDetailOptions((target ?? delivery!).event_id)),
     meta: { errorToast: false },
-    onError: (error) => {
+    onError: (error, target) => {
       if (isApiError(error) && error.status === 404) {
         // Gone by retention: the delivery refetch shows that.
         void queryClient.invalidateQueries({
-          queryKey: queryKeys.deliveries.detail(delivery.id),
+          queryKey: queryKeys.deliveries.detail((target ?? delivery!).id),
         });
       } else if (!isApiError(error) || error.status !== 401) {
         toastApiError(error);

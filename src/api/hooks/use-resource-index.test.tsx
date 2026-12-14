@@ -6,6 +6,7 @@ import { renderWithProviders } from "@/test/render";
 import { seedSession } from "@/test/session";
 import {
   useDestinationName,
+  useDestinationOptions,
   useEndpointName,
   useEndpointOptions,
   useProjectName,
@@ -73,7 +74,38 @@ function Options() {
   );
 }
 
+function Destinations() {
+  const destinations = useDestinationOptions();
+  return <p>destinations:{destinations.map((d) => `${d.name}(${d.status})`).join(",")}</p>;
+}
+
 describe("name resolution", () => {
+  it("lists every project's destinations by name, disabled ones included", async () => {
+    const destination = (id: string, name: string, projectId: string, status: string) => ({
+      ...endpoint(id, name, projectId),
+      status,
+    });
+    const stub = stubFetch({
+      "GET /api/v1/projects": {
+        json: { items: [project(P1, "alpha"), project(P2, "zeta")], next_cursor: null },
+      },
+      [`GET /api/v1/projects/${P1}/endpoints`]: { json: { items: [], next_cursor: null } },
+      [`GET /api/v1/projects/${P2}/endpoints`]: { json: { items: [], next_cursor: null } },
+      [`GET /api/v1/projects/${P1}/destinations`]: {
+        json: { items: [destination("d1", "warehouse", P1, "disabled")], next_cursor: null },
+      },
+      [`GET /api/v1/projects/${P2}/destinations`]: {
+        json: { items: [destination("d2", "billing", P2, "active")], next_cursor: null },
+      },
+    });
+    renderWithProviders(<Destinations />);
+
+    expect(
+      await screen.findByText("destinations:billing(active),warehouse(disabled)"),
+    ).toBeInTheDocument();
+    expect(stub.calls).toHaveLength(5);
+  });
+
   it("lists sorted options for pickers, with endpoints restricted to a project", async () => {
     const stub = stubFetch({
       "GET /api/v1/projects": {

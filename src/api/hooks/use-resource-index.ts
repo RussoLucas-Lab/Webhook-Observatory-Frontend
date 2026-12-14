@@ -150,14 +150,24 @@ export function useProjectName(id: string): ResolvedName {
 
 const byName = (a: { name: string }, b: { name: string }) => a.name.localeCompare(b.name);
 
+export type ResourceOption = ResourceInfo & { id: string };
+
+function toOptions(map: Map<string, ResourceInfo>): ResourceOption[] {
+  return [...map].map(([id, info]) => ({ id, ...info })).sort(byName);
+}
+
 export function useProjectOptions(): { id: string; name: string }[] {
   return [...useResourceIndex().projects].map(([id, name]) => ({ id, name })).sort(byName);
 }
 
 /** Revoked and disabled endpoints are included: their past events remain listable. */
-export function useEndpointOptions(projectId?: string): (ResourceInfo & { id: string })[] {
-  return [...useResourceIndex().endpoints]
-    .map(([id, info]) => ({ id, ...info }))
-    .filter((endpoint) => !projectId || endpoint.projectId === projectId)
-    .sort(byName);
+export function useEndpointOptions(projectId?: string): ResourceOption[] {
+  return toOptions(useResourceIndex().endpoints).filter(
+    (endpoint) => !projectId || endpoint.projectId === projectId,
+  );
+}
+
+/** Disabled destinations are included: their deliveries remain listable. */
+export function useDestinationOptions(): ResourceOption[] {
+  return toOptions(useResourceIndex().destinations);
 }

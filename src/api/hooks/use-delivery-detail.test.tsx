@@ -231,16 +231,22 @@ describe("useCancelDelivery", () => {
     await waitFor(() => expect(app.result.current.delivery.data?.status).toBe("cancelled"));
   });
 
-  it.each([404, 409])("refetches the delivery on a %i", async (status) => {
+  it.each([404, 409])("refetches the delivery and the lists on a %i", async (status) => {
     const app = await loaded({ [DETAIL]: { json: open }, [CANCEL]: failure(status) });
     await app.run();
-    expect(app.keys()).toEqual([["deliveries", "detail", ID]]);
+    expect(app.keys()).toEqual([
+      ["deliveries", "detail", ID],
+      ["deliveries", "list"],
+    ]);
   });
 
-  it("refetches the delivery on a network error", async () => {
+  it("refetches the delivery and the lists on a network error", async () => {
     const app = await loaded({ [DETAIL]: { json: open }, [CANCEL]: { networkError: true } });
     await app.run();
-    expect(app.keys()).toEqual([["deliveries", "detail", ID]]);
+    expect(app.keys()).toEqual([
+      ["deliveries", "detail", ID],
+      ["deliveries", "list"],
+    ]);
   });
 
   it("leaves the delivery alone on a 500, without a toast", async () => {

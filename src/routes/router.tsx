@@ -4,7 +4,6 @@ import type { RouteHandle } from "./handle";
 import { RedirectIfConnected, RequireSession } from "./RequireSession";
 
 type ScreenName =
-  | "DeliveriesScreen"
   | "DashboardScreen"
   | "ProjectsScreen"
   | "ProjectDetailScreen"
@@ -38,7 +37,13 @@ export function createRoutes(): RouteObject[] {
         Component: (await import("@/features/events/detail/EventDetailPage")).default,
       }),
     },
-    page("deliveries", { section: "deliveries", crumb: "Deliveries" }, "DeliveriesScreen"),
+    {
+      path: "deliveries",
+      handle: { section: "deliveries", crumb: "Deliveries" } satisfies RouteHandle,
+      lazy: async () => ({
+        Component: (await import("@/features/deliveries/DeliveriesPage")).default,
+      }),
+    },
     {
       path: "deliveries/:id",
       handle: { section: "deliveries", crumb: "Deliveries", detail: true } satisfies RouteHandle,

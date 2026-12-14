@@ -42,6 +42,8 @@ export const queryKeys = {
     all: ["deliveries"] as const,
     lists: () => ["deliveries", "list"] as const,
     list: (params: Params = {}) => ["deliveries", "list", params] as const,
+    /** The polled first page. Nested under `lists()` so invalidation covers it. */
+    head: (params: Params = {}) => ["deliveries", "list", "head", params] as const,
     detail: (id: string) => ["deliveries", "detail", id] as const,
     attempts: (id: string) => ["deliveries", "detail", id, "attempts"] as const,
   },

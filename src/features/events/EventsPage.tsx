@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useSearchParams } from "react-router";
 import { isApiError } from "@/api/errors";
@@ -11,41 +11,12 @@ import { LoadMore } from "@/components/common/LoadMore";
 import { SkeletonTable } from "@/components/common/Skeletons";
 import { Button } from "@/components/ui/button";
 import { useLive } from "@/features/live/live-context";
+import { useHighlight } from "@/features/live/use-highlight";
 import { EventsFilterBar } from "./EventsFilterBar";
 import { EventsTable } from "./EventsTable";
 import { clearFilters, hasActiveFilters } from "./filters";
 import { advanceLiveView, emptyLiveView } from "./live-merge";
 import { useEventsFilters } from "./use-events-filters";
-
-const HIGHLIGHT_MS = 2500;
-
-/** Ids added by polls, each batch forgotten after the highlight period. */
-function useHighlight(added: readonly string[]): ReadonlySet<string> {
-  const [highlighted, setHighlighted] = useState<ReadonlySet<string>>(new Set());
-  const [seen, setSeen] = useState(added);
-  const timers = useRef(new Set<ReturnType<typeof setTimeout>>());
-
-  if (seen !== added) {
-    setSeen(added);
-    if (added.length > 0) setHighlighted(new Set([...highlighted, ...added]));
-  }
-
-  useEffect(() => {
-    if (added.length === 0) return;
-    const timer = setTimeout(() => {
-      timers.current.delete(timer);
-      setHighlighted((current) => new Set([...current].filter((id) => !added.includes(id))));
-    }, HIGHLIGHT_MS);
-    timers.current.add(timer);
-  }, [added]);
-
-  useEffect(() => {
-    const pending = timers.current;
-    return () => pending.forEach(clearTimeout);
-  }, []);
-
-  return highlighted;
-}
 
 export default function EventsPage() {
   const queryClient = useQueryClient();

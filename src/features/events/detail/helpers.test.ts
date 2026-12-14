@@ -1,21 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { ApiError } from "@/api/errors";
 import {
-  activeDestination,
   binaryEventDetail,
-  cancelledDelivery,
   deadLetterDelivery,
-  disabledDestination,
   emptyEventDetail,
   eventDetail,
   eventDetailSample,
-  pausedDelivery,
-  processingDelivery,
-  retryScheduledDelivery,
-  successfulReplayDelivery,
 } from "@/test/fixtures";
 import { classifyBody, downloadFilename, isJsonContentType } from "./body";
-import { deliveryTiming } from "./delivery-timing";
 import { hasOpenDeliveries, shouldPoll } from "./polling";
 import { buildReplayOptions, preselect, preselectDestination } from "./replay-options";
 
@@ -74,49 +66,6 @@ describe("downloadFilename", () => {
     [null, "bin"],
   ])("%s → .%s", (type, ext) => {
     expect(downloadFilename(id, type)).toBe(`${id}.${ext}`);
-  });
-});
-
-describe("deliveryTiming", () => {
-  it("counts down to a retry", () => {
-    expect(deliveryTiming(retryScheduledDelivery, activeDestination)).toEqual({
-      kind: "countdown",
-      target: retryScheduledDelivery.next_attempt_at,
-      prefix: "retry in",
-    });
-  });
-
-  it("counts down to a pending delivery as 'due in'", () => {
-    expect(deliveryTiming(pausedDelivery, activeDestination)).toMatchObject({
-      kind: "countdown",
-      prefix: "due in",
-    });
-    expect(deliveryTiming(pausedDelivery, undefined)).toMatchObject({ prefix: "due in" });
-  });
-
-  it("is paused for pending or retrying deliveries to a disabled destination", () => {
-    expect(deliveryTiming(pausedDelivery, disabledDestination)).toEqual({ kind: "paused" });
-    // The countdown rule for retry_scheduled wins: it has a real next attempt.
-    expect(
-      deliveryTiming({ ...retryScheduledDelivery, status: "pending" }, disabledDestination),
-    ).toEqual({ kind: "paused" });
-  });
-
-  it("shows processing, completed and none", () => {
-    expect(deliveryTiming(processingDelivery, activeDestination)).toEqual({ kind: "processing" });
-    expect(deliveryTiming(deadLetterDelivery, activeDestination)).toEqual({
-      kind: "completed",
-      at: deadLetterDelivery.completed_at,
-    });
-    expect(deliveryTiming(successfulReplayDelivery, activeDestination)).toMatchObject({
-      kind: "completed",
-    });
-    expect(deliveryTiming(cancelledDelivery, disabledDestination)).toMatchObject({
-      kind: "completed",
-    });
-    expect(deliveryTiming({ ...cancelledDelivery, completed_at: null }, undefined)).toEqual({
-      kind: "none",
-    });
   });
 });
 

@@ -55,6 +55,14 @@ export const pausedDelivery: Schemas["DeliveryRead"] = {
   completed_at: null,
 };
 
+/** Waiting for its first attempt, to an active destination. */
+export const pendingDelivery: Schemas["DeliveryRead"] = {
+  ...pausedDelivery,
+  id: "d1000007-0000-4000-8000-000000000007",
+  destination_id: "b3f1c7a2-9d48-4e05-a6b3-81c2f4d9e570",
+  max_attempts: 5,
+};
+
 export const activeDestination: Schemas["DestinationRead"] = {
   id: "b3f1c7a2-9d48-4e05-a6b3-81c2f4d9e570",
   project_id: "1c8f4b2e-6a3d-4c9e-8f10-2b7d5e9a0c31",
@@ -387,3 +395,48 @@ export const htmlExcerptAttempt = attempt({
 export const attemptList = (
   items: Schemas["AttemptRead"][],
 ): { items: Schemas["AttemptRead"][] } => ({ items });
+
+/** Extra list item for merge, paging and gap tests. */
+export function deliveryItem(
+  n: number,
+  createdAt: string,
+  overrides: Partial<Schemas["DeliveryRead"]> = {},
+): Schemas["DeliveryRead"] {
+  return {
+    ...deadLetterDelivery,
+    id: `d9000000-0000-4000-8000-${String(n).padStart(12, "0")}`,
+    created_at: createdAt,
+    updated_at: createdAt,
+    completed_at: createdAt,
+    ...overrides,
+  };
+}
+
+export const deliveriesPage = (
+  items: Schemas["DeliveryRead"][],
+  next_cursor: string | null = null,
+): Schemas["Page_DeliveryRead_"] => ({ items, next_cursor });
+
+/** §12 statistics overview. */
+export const statsOverview: Schemas["StatsOverview"] = {
+  from: "2026-12-09T15:00:00Z",
+  to: "2026-12-10T15:00:00Z",
+  events_received: 128,
+  deliveries: {
+    total: 240,
+    by_status: {
+      pending: 3,
+      processing: 1,
+      retry_scheduled: 4,
+      succeeded: 221,
+      dead_letter: 9,
+      cancelled: 2,
+    },
+    success_rate: 0.9609,
+  },
+  attempts: {
+    total: 287,
+    retries: 51,
+    latency_ms: { avg: 182.4, p95: 941.0, sample_count: 284 },
+  },
+};

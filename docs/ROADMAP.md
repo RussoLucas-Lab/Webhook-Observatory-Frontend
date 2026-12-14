@@ -137,7 +137,7 @@ right after P0, once the GitHub remote existed, instead of waiting for P11.
 
 ---
 
-## P6 — Deliveries list · `deliveries-list`
+## P6 — Deliveries list · `deliveries-list✅`
 
 - Status tabs (All + 6 statuses) mapped to `?status=`; dead letter emphasised (count per decision 2).
 - Filters: destination, event id. Columns as in the design; row actions Cancel / Replay event / open sheet.
