@@ -61,18 +61,20 @@ more" and states, but without the filter bar. "Open in Events" SHALL link to `/e
 - **THEN** the events request has no `delivery_status`
 
 ### Requirement: Creating endpoints and destinations through the API
-The project's screen SHALL NOT show a button to create or link endpoints and destinations, not even a disabled one, until the
-changes that build those actions add it. Meanwhile, the setup guide's current step SHALL say that it is done through the API,
-and SHALL show the method and path of the request with a copy button:
-- endpoint: `POST /api/v1/projects/<id>/endpoints`, with a warning that the response shows the ingest URL only once
-- destination: `POST /api/v1/projects/<id>/destinations`
-- link: `PUT /api/v1/endpoints/{endpoint_id}/destinations/{destination_id}`
+Creating a destination SHALL be the only step of the setup that is done through the API, until the change that builds that action
+adds it. Meanwhile, the project's screen SHALL NOT show a button to create destinations, not even a disabled one. When the
+destination step is the setup guide's current one, it SHALL say that it is done through the API, and SHALL show
+`POST /api/v1/projects/<id>/destinations` with a copy button. The guide SHALL NOT show an API request for any other step.
 
 #### Scenario: No dead buttons
 - **WHEN** a project without endpoints and destinations is shown
-- **THEN** there is no "New endpoint", "New destination" or "Link" button on any tab
+- **THEN** there is no "New destination" button on any tab
 
 #### Scenario: Request for the current step
-- **WHEN** the project has no endpoints
-- **THEN** the guide shows `POST /api/v1/projects/<id>/endpoints` with the project's real id, a copy button and the warning
+- **WHEN** the project has an endpoint and no destinations, and the Destinations tab is shown
+- **THEN** the guide shows `POST /api/v1/projects/<id>/destinations` with the project's real id and a copy button
+
+#### Scenario: Endpoint and link steps
+- **WHEN** the current step is creating an endpoint or linking
+- **THEN** the guide shows no API request
 
