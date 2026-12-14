@@ -33,14 +33,16 @@ export function useEventDetail(id: string) {
   });
 }
 
-/** Destinations linked to the event's endpoint. Only fetched while `enabled`. */
-export function useLinkedDestinations(endpointId: string, enabled = true) {
-  return useQuery({
+export const linkedDestinationsOptions = (endpointId: string) =>
+  queryOptions({
     queryKey: queryKeys.endpoints.destinations(endpointId, { all: true }),
     queryFn: ({ signal }) =>
       fetchAll<Schemas["DestinationRead"]>(`/api/v1/endpoints/${endpointId}/destinations`, signal),
-    enabled,
   });
+
+/** Destinations linked to the event's endpoint. Only fetched while `enabled`. */
+export function useLinkedDestinations(endpointId: string, enabled = true) {
+  return useQuery({ ...linkedDestinationsOptions(endpointId), enabled });
 }
 
 function saveBlob(blob: Blob, filename: string) {

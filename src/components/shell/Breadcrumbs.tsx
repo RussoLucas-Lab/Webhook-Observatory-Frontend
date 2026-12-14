@@ -1,5 +1,6 @@
 import { Fragment } from "react";
 import { Link, useMatches } from "react-router";
+import { useCachedProjectName } from "@/api/hooks/use-projects";
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -18,6 +19,9 @@ interface Crumb {
 
 export function Breadcrumbs() {
   const current = currentHandle(useMatches());
+  const projectName = useCachedProjectName(
+    current?.handle.resource === "project" ? current.params.id : undefined,
+  );
   if (!current) return null;
   const { handle, params } = current;
 
@@ -25,7 +29,7 @@ export function Breadcrumbs() {
     handle.detail && params.id
       ? [
           { label: handle.crumb, to: SECTION_PATHS[handle.section] },
-          { label: shortId(params.id), mono: true },
+          projectName ? { label: projectName } : { label: shortId(params.id), mono: true },
         ]
       : [{ label: "Observatory" }, { label: handle.crumb }];
 
@@ -39,7 +43,9 @@ export function Breadcrumbs() {
               {i > 0 ? <BreadcrumbSeparator className="text-fg-fainter" /> : null}
               <BreadcrumbItem>
                 {last ? (
-                  <BreadcrumbPage className={crumb.mono ? "font-mono text-xs" : undefined}>
+                  <BreadcrumbPage
+                    className={crumb.mono ? "font-mono text-xs" : "max-w-64 truncate"}
+                  >
                     {crumb.label}
                   </BreadcrumbPage>
                 ) : crumb.to ? (
