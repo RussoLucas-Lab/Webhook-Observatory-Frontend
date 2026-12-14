@@ -66,6 +66,9 @@ Errors SHALL be shown inside the dialog, branching on the HTTP status and never 
   refetch the delivery.
 - **Any other error:** show the `detail` and the request id, and allow another try.
 
+A 409, a 404 and a network error SHALL also refresh the delivery lists, because the listed status may be out of date. The
+retention state applies to the delivery detail; the Deliveries list has no such state and shows only the toast.
+
 A 401 SHALL follow the global rule. No error SHALL be shown both in the dialog and in a toast.
 
 #### Scenario: Lost the race with the worker
@@ -80,4 +83,8 @@ A 401 SHALL follow the global rule. No error SHALL be shown both in the dialog a
 #### Scenario: Delivery removed
 - **WHEN** the cancel answers 404
 - **THEN** the dialog closes and the detail shows the retention state
+
+#### Scenario: Lists refreshed
+- **WHEN** a cancel started from the Deliveries list answers 409
+- **THEN** the deliveries list is requested again
 
