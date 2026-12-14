@@ -9,7 +9,13 @@ import {
   sampleProjects,
   shopProject,
 } from "@/test/fixtures";
-import { problemBody, stubFetch, type StubCall, type StubHandler } from "@/test/fetch";
+import {
+  heldResponse,
+  problemBody,
+  stubFetch,
+  type StubCall,
+  type StubHandler,
+} from "@/test/fetch";
 import { renderApp } from "@/test/render";
 import { seedSession } from "@/test/session";
 // Preloads the lazy route chunks so the first tests do not time out on the import.
@@ -159,9 +165,8 @@ describe("new project", () => {
   });
 
   it("sends one request for a double click and can't be closed meanwhile", async () => {
-    const { user, posts } = setup({
-      create: { status: 201, json: paymentsProject, delayMs: 100 },
-    });
+    const create = heldResponse({ status: 201, json: paymentsProject });
+    const { user, posts } = setup({ create: create.handler });
     const dialog = await openDialog(user);
     await user.type(dialog.getByLabelText("Name"), "Payments");
     await user.dblClick(dialog.getByRole("button", { name: "Create" }));
@@ -171,6 +176,7 @@ describe("new project", () => {
     expect(dialog.queryByRole("button", { name: "Close" })).not.toBeInTheDocument();
     await user.keyboard("{Escape}");
     expect(screen.getByRole("dialog")).toBeInTheDocument();
+    create.release();
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
     expect(posts()).toHaveLength(1);
   });

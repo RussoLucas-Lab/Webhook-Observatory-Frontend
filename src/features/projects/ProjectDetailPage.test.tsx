@@ -18,7 +18,13 @@ import {
   sampleDestinations,
   sampleEndpoints,
 } from "@/test/fixtures";
-import { problemBody, stubFetch, type StubCall, type StubHandler } from "@/test/fetch";
+import {
+  heldResponse,
+  problemBody,
+  stubFetch,
+  type StubCall,
+  type StubHandler,
+} from "@/test/fetch";
 import { renderApp } from "@/test/render";
 import { seedSession } from "@/test/session";
 // Preloads the lazy route chunks so the first tests do not time out on the import.
@@ -136,9 +142,11 @@ describe("loading the project", () => {
   });
 
   it("shows the short id in the breadcrumb until the name is there", async () => {
-    const { callsTo } = setup({ project: { json: paymentsProject, delayMs: 50 } });
+    const project = heldResponse({ json: paymentsProject });
+    const { callsTo } = setup({ project: project.handler });
     await screen.findByRole("navigation", { name: "breadcrumb" });
     expect(breadcrumb().getByText(ID.slice(0, 8))).toBeInTheDocument();
+    project.release();
     expect(await breadcrumb().findByText("Payments")).toBeInTheDocument();
     expect(breadcrumb().getByRole("link", { name: "Projects" })).toHaveAttribute(
       "href",
@@ -239,7 +247,12 @@ describe("editing", () => {
     expect(callsTo(`${DETAIL}/endpoints`)).toHaveLength(1);
 
     await user.click(breadcrumb().getByRole("link", { name: "Projects" }));
-    expect(await screen.findByRole("link", { name: "Payments EU" })).toBeInTheDocument();
+    // Wait for the list first: the breadcrumb being left also has a "link" with that name.
+    await heading("Projects");
+    expect(await screen.findByRole("link", { name: "Payments EU" })).toHaveAttribute(
+      "href",
+      `/projects/${ID}`,
+    );
 
     await act(() => router.navigate("/events"));
     await user.click(await screen.findByRole("button", { name: "Filter" }));

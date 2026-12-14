@@ -69,6 +69,15 @@ export function stubFetch(routes: Record<string, StubHandler>) {
   return { fetch: fn, calls };
 }
 
+/** A response that is held until the test releases it, so "pending" can't be missed. */
+export function heldResponse(response: StubResponse) {
+  let release = () => {};
+  const held = new Promise<StubResponse>((resolve) => {
+    release = () => resolve(response);
+  });
+  return { handler: () => held, release: () => release() };
+}
+
 export function problemBody(status: number, detail: string, extra: object = {}) {
   return {
     type: "about:blank",
