@@ -43,3 +43,14 @@ export function preselect(
   if (failed?.selectable) return failed.id;
   return options.find((o) => o.linked && o.selectable)?.id ?? null;
 }
+
+/**
+ * For a replay started from a delivery: that destination or nothing. Silently choosing
+ * another one would be wrong for an action that is not idempotent.
+ */
+export function preselectDestination(
+  options: readonly ReplayOption[],
+  destinationId: string,
+): string | null {
+  return options.find((o) => o.id === destinationId && o.selectable)?.id ?? null;
+}

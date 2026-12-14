@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import { request } from "@/api/client";
 import { getSession } from "@/features/session/session-store";
 import { problemBody, stubFetch } from "@/test/fetch";
+import { deadLetterDelivery } from "@/test/fixtures";
 import { renderApp } from "@/test/render";
 import { seedSession } from "@/test/session";
 
@@ -22,20 +23,22 @@ describe("routing and session guard", () => {
   });
 
   it("returns to the deep link after connecting", async () => {
+    const id = deadLetterDelivery.id;
     stubFetch({
       ...health,
-      "GET /api/v1/projects": { json: { items: [], next_cursor: null } },
+      [`GET /api/v1/deliveries/${id}`]: { json: deadLetterDelivery },
+      [`GET /api/v1/deliveries/${id}/attempts`]: { json: { items: [] } },
     });
     const user = userEvent.setup();
-    const { router } = renderApp({ route: "/deliveries/abc12345-0000" });
+    const { router } = renderApp({ route: `/deliveries/${id}` });
 
     await screen.findByRole("heading", { name: "Webhook Observatory" });
     expect(router.state.location.pathname).toBe("/connect");
     await user.type(screen.getByLabelText("Admin API key"), "secret");
     await user.click(screen.getByRole("button", { name: "Connect" }));
 
-    expect(await screen.findByRole("heading", { name: "Delivery" })).toBeInTheDocument();
-    expect(router.state.location.pathname).toBe("/deliveries/abc12345-0000");
+    expect(await screen.findByRole("heading", { name: `Delivery ${id}` })).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe(`/deliveries/${id}`);
     expect(getSession()?.apiKey).toBe("secret");
   });
 

@@ -297,3 +297,93 @@ export const emptyEventDetail: Schemas["EventDetail"] = eventDetail({
   body: "",
   body_base64: null,
 });
+
+const attempt = (
+  overrides: Partial<Schemas["AttemptRead"]> & Pick<Schemas["AttemptRead"], "id">,
+): Schemas["AttemptRead"] => ({
+  delivery_id: deadLetterDelivery.id,
+  attempt_number: 1,
+  outcome: "retryable_error",
+  http_status: null,
+  error_code: null,
+  error_message: null,
+  response_excerpt: null,
+  started_at: "2026-12-10T14:10:00.500000Z",
+  finished_at: "2026-12-10T14:10:00.620000Z",
+  duration_ms: 118,
+  ...overrides,
+});
+
+/** §12 attempts of `deadLetterDelivery`. */
+export const httpErrorAttempt = attempt({
+  id: "a1000001-0000-4000-8000-000000000001",
+  http_status: 500,
+  error_code: "http_500",
+  error_message: "The destination answered with a retryable error status.",
+  response_excerpt: '{"error":"database is locked"}',
+});
+
+export const timeoutAttempt = attempt({
+  id: "a1000002-0000-4000-8000-000000000002",
+  attempt_number: 2,
+  error_code: "timeout",
+  error_message: "Request timed out.",
+  started_at: "2026-12-10T14:10:07.000000Z",
+  finished_at: "2026-12-10T14:10:17.004000Z",
+  duration_ms: 10003,
+});
+
+export const abandonedAttempt = attempt({
+  id: "a1000003-0000-4000-8000-000000000003",
+  attempt_number: 3,
+  outcome: "abandoned",
+  error_code: "lease_expired",
+  error_message: "The worker did not report a result before its lease expired.",
+  started_at: "2026-12-10T14:10:28.000000Z",
+  finished_at: "2026-12-10T14:11:29.000000Z",
+  duration_ms: null,
+});
+
+export const sampleAttempts = [httpErrorAttempt, timeoutAttempt, abandonedAttempt];
+
+export const successAttempt = attempt({
+  id: "a1000004-0000-4000-8000-000000000004",
+  outcome: "success",
+  http_status: 200,
+  response_excerpt: "ok",
+});
+
+export const permanentErrorAttempt = attempt({
+  id: "a1000005-0000-4000-8000-000000000005",
+  outcome: "permanent_error",
+  http_status: 404,
+  error_code: "http_404",
+  error_message: "The destination answered with a non-retryable status.",
+  response_excerpt: "Not Found",
+});
+
+export const inProgressAttempt = attempt({
+  id: "a1000006-0000-4000-8000-000000000006",
+  outcome: "in_progress",
+  finished_at: null,
+  duration_ms: null,
+});
+
+export const emptyExcerptAttempt = attempt({
+  id: "a1000007-0000-4000-8000-000000000007",
+  outcome: "success",
+  http_status: 204,
+  response_excerpt: "",
+});
+
+export const htmlExcerptAttempt = attempt({
+  id: "a1000008-0000-4000-8000-000000000008",
+  http_status: 503,
+  error_code: "http_503",
+  error_message: "The destination answered with a retryable error status.",
+  response_excerpt: "<h1>503</h1>",
+});
+
+export const attemptList = (
+  items: Schemas["AttemptRead"][],
+): { items: Schemas["AttemptRead"][] } => ({ items });

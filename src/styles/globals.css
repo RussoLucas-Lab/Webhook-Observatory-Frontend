@@ -255,3 +255,8 @@
     }
   }
 }
+
+/* A modal dialog turns pointer events off outside itself; toast actions must stay usable. */
+[data-sonner-toaster] {
+  pointer-events: auto;
+}

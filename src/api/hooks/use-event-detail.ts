@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { queryOptions, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { request } from "@/api/client";
 import { isApiError } from "@/api/errors";
 import { fetchAll } from "@/api/hooks/use-resource-index";
@@ -12,6 +12,12 @@ import { isUuid } from "@/lib/utils";
 type Schemas = components["schemas"];
 export type EventDetail = Schemas["EventDetail"];
 
+export const eventDetailOptions = (id: string) =>
+  queryOptions({
+    queryKey: queryKeys.events.detail(id),
+    queryFn: ({ signal }) => request<EventDetail>("GET", `/api/v1/events/${id}`, { signal }),
+  });
+
 /**
  * The event with its deliveries. Refetched every 2 s while a delivery is open and Live is
  * on. An invalid id never sends a request.
@@ -19,8 +25,7 @@ export type EventDetail = Schemas["EventDetail"];
 export function useEventDetail(id: string) {
   const { live } = useLive();
   return useQuery({
-    queryKey: queryKeys.events.detail(id),
-    queryFn: ({ signal }) => request<EventDetail>("GET", `/api/v1/events/${id}`, { signal }),
+    ...eventDetailOptions(id),
     enabled: isUuid(id),
     refetchInterval: (query) =>
       shouldPoll(query.state.data, query.state.error, live) ? EVENT_POLL_MS : false,

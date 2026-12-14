@@ -1,6 +1,6 @@
 import { useMemo, useRef, useState, type RefObject } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { Link } from "react-router";
+import { Link, useNavigate } from "react-router";
 import { toast } from "sonner";
 import { isApiError, isNetworkError, type ApiError } from "@/api/errors";
 import { useLinkedDestinations, useReplayEvent } from "@/api/hooks/use-event-detail";
@@ -10,8 +10,8 @@ import { queryKeys } from "@/api/query-keys";
 import type { components } from "@/api/schema";
 import { toastApiError } from "@/api/toast";
 import { Banner } from "@/components/common/Banner";
-import { CopyButton } from "@/components/common/CopyButton";
 import { EmptyState } from "@/components/common/EmptyState";
+import { RequestId } from "@/components/common/RequestId";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
 import {
@@ -25,31 +25,36 @@ import {
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { shortId } from "@/lib/format";
 import { cn } from "@/lib/utils";
-import { buildReplayOptions, preselect, type ReplayOption } from "./replay-options";
+import {
+  buildReplayOptions,
+  preselect,
+  preselectDestination,
+  type ReplayOption,
+} from "./replay-options";
 
-type EventDetail = components["schemas"]["EventDetail"];
+/** What the dialog needs of an event. */
+type EventDetail = Pick<
+  components["schemas"]["EventDetail"],
+  "id" | "project_id" | "endpoint_id" | "deliveries"
+>;
+
+/** Set when the dialog is opened from a delivery instead of from its event. */
+interface FromDelivery {
+  id: string;
+  destinationId: string;
+}
 
 type Outcome =
   | { kind: "rejected"; error: ApiError }
   | { kind: "unknown" }
   | { kind: "failed"; error: ApiError | Error };
 
-function RequestId({ error }: { error: ApiError | Error }) {
-  const requestId = isApiError(error) ? error.requestId : null;
-  if (!requestId) return null;
-  return (
-    <span className="mt-1 flex items-center gap-1 text-xs">
-      Request ID <code className="font-mono">{requestId}</code>
-      <CopyButton value={requestId} label="Copy request id" />
-    </span>
-  );
-}
-
 function OutcomeBanner({ outcome }: { outcome: Outcome }) {
   if (outcome.kind === "unknown") {
     return (
       <Banner variant="warning" title="The API did not answer">
-        The replay may or may not have been created. Check the deliveries panel before trying again.
+        The replay may or may not have been created. Check the event&apos;s deliveries before trying
+        again.
       </Banner>
     );
   }
@@ -167,12 +172,14 @@ function DestinationList({
 /** Loads the destinations only while mounted, that is, while the dialog is open. */
 function ReplayForm({
   event,
+  fromDelivery,
   pending,
   outcome,
   onCancel,
   onSubmit,
 }: {
   event: EventDetail;
+  fromDelivery?: FromDelivery;
   pending: boolean;
   outcome: Outcome | null;
   onCancel: () => void;
@@ -189,7 +196,10 @@ function ReplayForm({
   );
   // The user's choice, if still selectable (a refresh may have disabled it); else the default.
   const chosen = options.find((option) => option.id === choice && option.selectable);
-  const selected = choice === null ? preselect(options, event.deliveries) : (chosen?.id ?? null);
+  const fallback = fromDelivery
+    ? preselectDestination(options, fromDelivery.destinationId)
+    : preselect(options, event.deliveries);
+  const selected = choice === null ? fallback : (chosen?.id ?? null);
   const selectedOption = options.find((option) => option.id === selected);
 
   return (
@@ -221,14 +231,22 @@ function ReplayForm({
 
 interface ReplayDialogProps {
   event: EventDetail;
+  fromDelivery?: FromDelivery;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   /** Radix only restores focus to a `DialogTrigger`; this dialog has none. */
   returnFocusRef?: RefObject<HTMLElement | null>;
 }
 
-export function ReplayDialog({ event, open, onOpenChange, returnFocusRef }: ReplayDialogProps) {
+export function ReplayDialog({
+  event,
+  fromDelivery,
+  open,
+  onOpenChange,
+  returnFocusRef,
+}: ReplayDialogProps) {
   const queryClient = useQueryClient();
+  const navigate = useNavigate();
   const replay = useReplayEvent(event.id);
   const [outcome, setOutcome] = useState<Outcome | null>(null);
   // `isPending` only flips after a render: a double click would send two replays.
@@ -251,13 +269,28 @@ export function ReplayDialog({ event, open, onOpenChange, returnFocusRef }: Repl
       {
         onSuccess: (delivery) => {
           close();
-          toast.success(`Replay queued to ${option.name} · ${shortId(delivery.id)}`);
+          const message = `Replay queued to ${option.name} · ${shortId(delivery.id)}`;
+          if (!fromDelivery) {
+            toast.success(message);
+            return;
+          }
+          toast.success(message, {
+            action: {
+              label: "View delivery",
+              onClick: () => void navigate(`/deliveries/${delivery.id}`),
+            },
+          });
         },
         onError: (error) => {
           if (isApiError(error) && error.status === 404) {
             close();
             toastApiError(error);
             refreshEvent();
+            if (fromDelivery) {
+              void queryClient.invalidateQueries({
+                queryKey: queryKeys.deliveries.detail(fromDelivery.id),
+              });
+            }
           } else if (isApiError(error) && (error.status === 409 || error.status === 422)) {
             setOutcome({ kind: "rejected", error });
             // The destination changed under us: reload the list.
@@ -304,6 +337,7 @@ export function ReplayDialog({ event, open, onOpenChange, returnFocusRef }: Repl
         </DialogHeader>
         <ReplayForm
           event={event}
+          fromDelivery={fromDelivery}
           pending={replay.isPending}
           outcome={outcome}
           onCancel={close}

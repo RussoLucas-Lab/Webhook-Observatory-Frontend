@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Link, useNavigate, useParams } from "react-router";
+import { Link, useParams } from "react-router";
 import { SearchX } from "lucide-react";
 import { isApiError } from "@/api/errors";
 import { useEventDetail } from "@/api/hooks/use-event-detail";
@@ -8,6 +8,8 @@ import { ErrorState } from "@/components/common/ErrorState";
 import { NotFoundState } from "@/components/common/NotFoundState";
 import { SkeletonCard, SkeletonLines } from "@/components/common/Skeletons";
 import { Button } from "@/components/ui/button";
+import { DeliverySheet } from "@/features/deliveries/detail/DeliverySheet";
+import { useDeliverySheet } from "@/features/deliveries/detail/use-delivery-sheet";
 import { useLive } from "@/features/live/live-context";
 import { isUuid } from "@/lib/utils";
 import { DeliveriesPanel } from "./DeliveriesPanel";
@@ -41,7 +43,27 @@ function DetailSkeleton() {
 
 export default function EventDetailPage() {
   const { id = "" } = useParams();
-  const navigate = useNavigate();
+  const sheet = useDeliverySheet();
+
+  return (
+    <>
+      <EventDetail id={id} onOpenDelivery={sheet.open} />
+      <DeliverySheet
+        deliveryId={sheet.deliveryId}
+        onClose={sheet.close}
+        onRestoreFocus={sheet.restoreFocus}
+      />
+    </>
+  );
+}
+
+function EventDetail({
+  id,
+  onOpenDelivery,
+}: {
+  id: string;
+  onOpenDelivery: (deliveryId: string) => void;
+}) {
   const detail = useEventDetail(id);
   const { reportUpdated } = useLive();
   const [raw, setRaw] = useState(false);
@@ -100,10 +122,7 @@ export default function EventDetailPage() {
       <EventMeta event={event} />
       <div className="grid items-start gap-3 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
         <EventTabs event={event} raw={raw} onRawChange={setRaw} />
-        <DeliveriesPanel
-          deliveries={event.deliveries}
-          onOpen={(deliveryId) => void navigate(`/deliveries/${deliveryId}`)}
-        />
+        <DeliveriesPanel deliveries={event.deliveries} onOpen={onOpenDelivery} />
       </div>
       <ReplayDialog
         event={event}

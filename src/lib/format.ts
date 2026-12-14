@@ -65,6 +65,13 @@ export function formatUtc(iso: Maybe<string>): string {
   return `${new Date(time).toISOString().slice(0, 19).replace("T", " ")} UTC`;
 }
 
+/** `HH:mm:ss.SSS` in UTC; digits beyond milliseconds are dropped. */
+export function formatUtcTime(iso: Maybe<string>): string {
+  const time = parseTime(iso);
+  if (time === null) return EMPTY_VALUE;
+  return new Date(time).toISOString().slice(11, 23);
+}
+
 export function formatCountdown(targetIso: Maybe<string>, now: number = Date.now()): string {
   const target = parseTime(targetIso);
   if (target === null) return EMPTY_VALUE;

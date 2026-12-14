@@ -23,6 +23,8 @@ export function Countdown({ target, prefix, className }: CountdownProps) {
       <TooltipTrigger asChild>
         <span
           role="timer"
+          // Explicit, so a surrounding live region (a `Banner`) doesn't read every second.
+          aria-live="off"
           tabIndex={0}
           className={cn(
             "rounded-xs font-mono text-xs whitespace-nowrap outline-none focus-visible:ring-2 focus-visible:ring-ring",
