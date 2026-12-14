@@ -1,11 +1,15 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
   EMPTY_VALUE,
   formatBytes,
+  formatCount,
   formatCountdown,
   formatDuration,
+  formatPercent,
   formatRelative,
   formatUtc,
+  formatUtcDay,
+  formatUtcHour,
   formatUtcTime,
   httpStatusClass,
   shortId,
@@ -130,5 +134,45 @@ describe("httpStatusClass", () => {
     [600, "none"],
   ])("%s → %s", (code, output) => {
     expect(httpStatusClass(code)).toBe(output);
+  });
+});
+
+describe("formatCount", () => {
+  it("groups thousands with commas", () => {
+    expect([0, 128, 12840].map(formatCount)).toEqual(["0", "128", "12,840"]);
+    for (const value of [null, undefined, NaN, -1, Infinity]) {
+      expect(formatCount(value)).toBe(EMPTY_VALUE);
+    }
+  });
+});
+
+describe("formatPercent", () => {
+  it("never rounds to a false extreme", () => {
+    expect([0.9609, 0.9999, 0.0002, 1, 0].map(formatPercent)).toEqual([
+      "96.1%",
+      "99.9%",
+      "0.1%",
+      "100%",
+      "0%",
+    ]);
+    for (const value of [null, undefined, NaN, -0.1, 1.1, Infinity]) {
+      expect(formatPercent(value)).toBe(EMPTY_VALUE);
+    }
+  });
+});
+
+describe("UTC bucket labels", () => {
+  it("ignores the runtime time zone", () => {
+    vi.stubEnv("TZ", "Europe/Athens");
+    expect(formatUtcHour("2026-12-09T23:00:00Z")).toBe("23:00");
+    expect(formatUtcDay("2026-12-09T23:00:00Z")).toBe("Dec 09");
+    vi.unstubAllEnvs();
+  });
+
+  it("renders the placeholder for bad input", () => {
+    for (const value of [null, undefined, "", "nope"]) {
+      expect(formatUtcHour(value)).toBe(EMPTY_VALUE);
+      expect(formatUtcDay(value)).toBe(EMPTY_VALUE);
+    }
   });
 });

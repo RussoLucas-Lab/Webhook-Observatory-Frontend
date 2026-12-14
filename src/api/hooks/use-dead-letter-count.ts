@@ -1,10 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
-import { request } from "@/api/client";
-import { queryKeys } from "@/api/query-keys";
-import type { components } from "@/api/schema";
+import { statsOverviewOptions } from "@/api/hooks/use-stats";
 import { useLive } from "@/features/live/live-context";
 
-const WINDOW_MS = 7 * 24 * 3_600_000;
 export const DEAD_LETTER_REFETCH_MS = 30_000;
 
 /**
@@ -20,16 +17,7 @@ export function useDeadLetterCount({
 }): number | undefined {
   const { live } = useLive();
   const overview = useQuery({
-    // `from` is left out of the key, which would otherwise change on every render.
-    queryKey: queryKeys.stats.overview({ window: "7d", destination_id: destinationId }),
-    queryFn: ({ signal }) =>
-      request<components["schemas"]["StatsOverview"]>("GET", "/api/v1/stats/overview", {
-        query: {
-          from: new Date(Date.now() - WINDOW_MS).toISOString(),
-          destination_id: destinationId,
-        },
-        signal,
-      }),
+    ...statsOverviewOptions("7d", { destination_id: destinationId }),
     enabled: !eventId,
     staleTime: DEAD_LETTER_REFETCH_MS,
     refetchInterval: live ? DEAD_LETTER_REFETCH_MS : false,

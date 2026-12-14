@@ -4,11 +4,7 @@ import type { RouteHandle } from "./handle";
 import { RedirectIfConnected, RequireSession } from "./RequireSession";
 
 type ScreenName =
-  | "DashboardScreen"
-  | "ProjectsScreen"
-  | "ProjectDetailScreen"
-  | "EndpointDetailScreen"
-  | "DestinationDetailScreen";
+  "ProjectsScreen" | "ProjectDetailScreen" | "EndpointDetailScreen" | "DestinationDetailScreen";
 
 const screen = (name: ScreenName) => async () => ({
   Component: (await import("@/features/placeholder/screens"))[name],
@@ -51,7 +47,13 @@ export function createRoutes(): RouteObject[] {
         Component: (await import("@/features/deliveries/detail/DeliveryDetailPage")).default,
       }),
     },
-    page("dashboard", { section: "dashboard", crumb: "Dashboard" }, "DashboardScreen"),
+    {
+      path: "dashboard",
+      handle: { section: "dashboard", crumb: "Dashboard" } satisfies RouteHandle,
+      lazy: async () => ({
+        Component: (await import("@/features/dashboard/DashboardPage")).default,
+      }),
+    },
     page("projects", { section: "projects", crumb: "Projects" }, "ProjectsScreen"),
     page(
       "projects/:id",
