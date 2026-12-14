@@ -122,13 +122,14 @@ empty state explaining that no destination was linked when the event arrived, an
 
 ### Requirement: Delivery row navigation
 Each delivery row SHALL be one keyboard-reachable control with a visible focus ring, labelled with the destination and
-status. Activating it SHALL open that delivery. Until the delivery side sheet exists (P5), opening SHALL navigate to
-`/deliveries/<delivery id>`. The panel SHALL take the open behaviour as a callback so P5 can swap in the sheet without
-changing the rows.
+status. Activating it SHALL open that delivery in the delivery side sheet over the event detail, which stays mounted
+with its tab and scroll position. The panel SHALL take the open behaviour as a callback and SHALL NOT know about the
+sheet.
 
 #### Scenario: Open a delivery
 - **WHEN** the user focuses the first delivery row and presses Enter
-- **THEN** the app navigates to `/deliveries/d1000001-0000-4000-8000-000000000001`
+- **THEN** the sheet opens with delivery `d1000001-0000-4000-8000-000000000001`, the path is still `/events/<event id>`,
+  and the URL has `delivery=d1000001-0000-4000-8000-000000000001`
 
 ### Requirement: Polling while deliveries are open
 The detail query SHALL refetch about every 2 s while at least one delivery has status `pending`, `processing` or
@@ -176,3 +177,4 @@ The detail query SHALL refetch about every 2 s while at least one delivery has s
 #### Scenario: Poll failure keeps data
 - **WHEN** a background poll fails with 500
 - **THEN** the loaded detail stays visible
+
