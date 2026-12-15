@@ -8,6 +8,7 @@ export default function PageNotFound() {
     <EmptyState
       icon={SearchX}
       title="Page not found"
+      heading
       description="This address does not match any screen."
       action={
         <Button asChild variant="outline" size="sm">

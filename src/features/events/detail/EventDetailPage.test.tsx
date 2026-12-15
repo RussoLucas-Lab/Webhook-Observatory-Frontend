@@ -225,6 +225,16 @@ describe("body", () => {
     expect(screen.getByText("299")).toBeInTheDocument();
   });
 
+  it("copies the whole body, whatever is rendered", async () => {
+    const user = userEvent.setup();
+    const body = JSON.stringify(Array.from({ length: 1500 }, (_, i) => i));
+    setup({ detail: { json: eventDetail({ body, body_size: body.length }) } });
+    await screen.findByRole("region", { name: "JSON body" });
+    expect(screen.queryByText("1499")).not.toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Copy body" }));
+    expect(await navigator.clipboard.readText()).toBe(body);
+  });
+
   it("parses a large body in a deferred render and collapses deep levels", async () => {
     const big = JSON.stringify({ a: { b: { c: 1 } }, pad: "x".repeat(110 * 1024) });
     setup({ detail: { json: eventDetail({ body: big, body_size: big.length }) } });
@@ -427,7 +437,9 @@ describe("polling and states", () => {
 
   it("shows the retention state for a 404 on the first load", async () => {
     setup({ detail: { status: 404, problem: problemBody(404, "Event not found.") } });
-    expect(await screen.findByText("Event not found")).toBeInTheDocument();
+    expect(
+      await screen.findByRole("heading", { level: 1, name: "Event not found" }),
+    ).toBeInTheDocument();
     expect(screen.getByText(/removed by retention/)).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Back to Events" })).toHaveAttribute("href", "/events");
   });

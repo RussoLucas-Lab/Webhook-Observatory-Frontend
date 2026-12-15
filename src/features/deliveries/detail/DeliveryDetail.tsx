@@ -225,6 +225,7 @@ export function DeliveryDetail({ id, variant, sheetActions }: DeliveryDetailProp
         <EmptyState
           icon={SearchX}
           title="Delivery not found"
+          heading={variant === "page"}
           description={
             <>
               <p className="font-mono text-xs break-all">{id}</p>
@@ -242,7 +243,7 @@ export function DeliveryDetail({ id, variant, sheetActions }: DeliveryDetailProp
   if (swept) {
     return (
       <StateFrame {...frame}>
-        <NotFoundState resource="delivery" id={id} action={back} />
+        <NotFoundState resource="delivery" id={id} action={back} heading={variant === "page"} />
       </StateFrame>
     );
   }
@@ -253,6 +254,7 @@ export function DeliveryDetail({ id, variant, sheetActions }: DeliveryDetailProp
         {detail.isError ? (
           <ErrorState
             title="Could not load delivery"
+            heading={variant === "page"}
             detail={errorMessage(detail.error)}
             requestId={(isApiError(detail.error) && detail.error.requestId) || undefined}
             onRetry={() => void detail.refetch()}

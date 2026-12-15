@@ -46,6 +46,7 @@ const TOKENS = [
   "border",
   "border-subtle",
   "border-control",
+  "border-field",
   "border-strong",
   "text",
   "text-secondary",

@@ -8,6 +8,8 @@ interface ErrorStateProps {
   detail?: string;
   requestId?: string;
   onRetry?: () => void;
+  /** A whole screen: the title is its level 1 heading. Blocks, cards and the sheet leave it off. */
+  heading?: boolean;
   className?: string;
 }
 
@@ -16,15 +18,17 @@ export function ErrorState({
   detail,
   requestId,
   onRetry,
+  heading = false,
   className,
 }: ErrorStateProps) {
+  const Title = heading ? "h1" : "p";
   return (
     <div
       role="alert"
       className={cn("flex flex-col items-center gap-2 px-4 py-10 text-center", className)}
     >
       <TriangleAlert aria-hidden="true" className="size-6 text-status-dead" />
-      <p className="font-semibold">{title}</p>
+      <Title className="font-semibold">{title}</Title>
       {detail ? <p className="max-w-md break-words text-fg-muted">{detail}</p> : null}
       {requestId ? (
         <p className="flex items-center gap-1 text-fg-faint">

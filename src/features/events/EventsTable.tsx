@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { Link } from "react-router";
 import { resolveName, useResourceIndex } from "@/api/hooks/use-resource-index";
 import type { components } from "@/api/schema";
@@ -13,10 +12,9 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
-import { useNow } from "@/hooks/use-now";
-import { EMPTY_VALUE, formatBytes, formatRelative, formatUtc, shortId } from "@/lib/format";
+import { EMPTY_VALUE, formatBytes } from "@/lib/format";
 import { cn } from "@/lib/utils";
+import { EventRowLink } from "./EventRowLink";
 
 type EventSummary = components["schemas"]["EventSummary"];
 
@@ -32,40 +30,6 @@ const COLUMNS = [
 
 const CELL = "px-1.5 py-2 first:pl-3.5 last:pr-3.5";
 const MONO = "font-mono text-xs";
-
-/**
- * The row's only focus stop: its `after` layer covers the whole row. The tooltip is
- * controlled so that it follows the time text and keyboard focus, not row hover.
- */
-function RowLink({ event }: { event: EventSummary }) {
-  const now = useNow(15_000);
-  const [open, setOpen] = useState(false);
-  const received = formatRelative(event.received_at, now);
-
-  return (
-    <Tooltip open={open}>
-      <TooltipTrigger asChild>
-        <Link
-          to={`/events/${event.id}`}
-          aria-label={`Event ${shortId(event.id)}, received ${received}`}
-          onFocus={() => setOpen(true)}
-          onBlur={() => setOpen(false)}
-          className="rounded-xs outline-none after:absolute after:inset-0 focus-visible:after:ring-2 focus-visible:after:ring-ring focus-visible:after:ring-inset"
-        >
-          <time
-            dateTime={event.received_at}
-            onPointerEnter={() => setOpen(true)}
-            onPointerLeave={() => setOpen(false)}
-            className="relative z-10 whitespace-nowrap"
-          >
-            {received}
-          </time>
-        </Link>
-      </TooltipTrigger>
-      <TooltipContent className="font-mono">{formatUtc(event.received_at)}</TooltipContent>
-    </Tooltip>
-  );
-}
 
 interface EventsTableProps {
   events: readonly EventSummary[];
@@ -113,7 +77,7 @@ export function EventsTable({ events, highlighted }: EventsTableProps) {
                   isNew && "shadow-[inset_2px_0_0_var(--wo-accent)]",
                 )}
               >
-                <RowLink event={event} />
+                <EventRowLink event={event} />
               </TableCell>
               <TableCell className={CELL}>
                 <span className="flex items-center gap-2">

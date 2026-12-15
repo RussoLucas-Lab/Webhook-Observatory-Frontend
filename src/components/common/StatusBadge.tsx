@@ -18,7 +18,11 @@ const statusVariants = cva("h-auto gap-1.5 rounded-sm px-2 py-0.5 text-badge", {
   },
   // Only dead letter is strong today.
   compoundVariants: [
-    { tone: "dead", strong: true, className: "border-status-dead/53 bg-status-dead/20" },
+    {
+      tone: "dead",
+      strong: true,
+      className: "border-status-dead/53 bg-status-dead/20 text-banner-danger-fg",
+    },
   ],
 });
 

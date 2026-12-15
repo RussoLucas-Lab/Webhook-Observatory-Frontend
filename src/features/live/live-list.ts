@@ -1,5 +1,11 @@
 /** Pure helpers shared by the lists that poll their first page. */
 
+/**
+ * Most rows a list adds from polls alone. Past it the list stops adding rows and asks the user to
+ * show the latest, so a screen left open can't grow without bound.
+ */
+export const LIVE_ROW_LIMIT = 500;
+
 /** Microsecond-safe: `Date.parse` alone would drop the last three digits. */
 export function compareInstants(a: string, b: string): number {
   const micros = (iso: string) => (/\.(\d+)/.exec(iso)?.[1] ?? "").padEnd(6, "0").slice(3, 6);

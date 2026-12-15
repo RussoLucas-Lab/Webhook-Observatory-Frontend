@@ -139,6 +139,9 @@ describe("states", () => {
   it("shows the retention state for a 404", async () => {
     const app = setupDelivery({ detail: gone });
     expect(await notFound()).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { level: 1, name: "Delivery not found" }),
+    ).toBeInTheDocument();
     expect(screen.getByText(/removed by retention/)).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Back to Deliveries" })).toBeInTheDocument();
     expect(app.count(app.key.attempts)).toBe(0);

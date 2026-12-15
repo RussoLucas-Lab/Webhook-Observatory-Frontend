@@ -79,6 +79,7 @@ function EventDetail({
         <EmptyState
           icon={SearchX}
           title="Event not found"
+          heading
           description={
             <>
               <p className="font-mono text-xs break-all">{id}</p>
@@ -95,7 +96,7 @@ function EventDetail({
   if (detail.isError && isApiError(detail.error) && detail.error.status === 404) {
     return (
       <div className={PAGE}>
-        <NotFoundState resource="event" id={id} action={<BackToEvents />} />
+        <NotFoundState resource="event" id={id} action={<BackToEvents />} heading />
       </div>
     );
   }
@@ -107,6 +108,7 @@ function EventDetail({
       <div className={PAGE}>
         <ErrorState
           title="Could not load event"
+          heading
           detail={error?.detail ?? detail.error.message}
           requestId={error?.requestId ?? undefined}
           onRetry={() => void detail.refetch()}

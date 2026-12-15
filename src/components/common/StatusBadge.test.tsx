@@ -8,7 +8,11 @@ const badge = (label: string) => screen.getByText(label);
 describe("StatusBadge", () => {
   it("renders the label with the tone and the strong tint", () => {
     renderWithProviders(<StatusBadge kind="delivery" value="dead_letter" />);
-    expect(badge("Dead letter")).toHaveClass("text-status-dead", "bg-status-dead/20", "text-badge");
+    expect(badge("Dead letter")).toHaveClass(
+      "text-banner-danger-fg",
+      "bg-status-dead/20",
+      "text-badge",
+    );
     expect(badge("Dead letter")).not.toHaveClass("bg-status-dead/11");
     expect(badge("Dead letter").querySelector("svg")).toHaveAttribute("aria-hidden", "true");
   });

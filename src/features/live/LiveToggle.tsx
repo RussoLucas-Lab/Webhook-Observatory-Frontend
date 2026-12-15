@@ -20,6 +20,7 @@ export function LiveToggle() {
   return (
     <button
       type="button"
+      aria-label="Live"
       aria-pressed={live}
       onClick={() => setLive(!live)}
       className="flex cursor-pointer items-center gap-2 rounded-md border border-border-control px-2.5 py-0.5 text-xs outline-none hover:bg-surface-nav focus-visible:ring-2 focus-visible:ring-ring"

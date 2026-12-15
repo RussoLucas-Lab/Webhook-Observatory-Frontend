@@ -10,6 +10,7 @@ import { LoadMore } from "@/components/common/LoadMore";
 import { SkeletonTable } from "@/components/common/Skeletons";
 import { Button } from "@/components/ui/button";
 import { useLive } from "@/features/live/live-context";
+import { LIVE_ROW_LIMIT } from "@/features/live/live-list";
 import { useHighlight } from "@/features/live/use-highlight";
 import { EventsTable } from "./EventsTable";
 import { advanceLiveView, emptyLiveView } from "./live-merge";
@@ -95,7 +96,7 @@ export function EventsList({ query, empty = NO_EVENTS, onShowLatest }: EventsLis
 
   return (
     <>
-      {view.gap ? (
+      {view.full || view.gap ? (
         <Banner
           variant="info"
           action={
@@ -104,7 +105,9 @@ export function EventsList({ query, empty = NO_EVENTS, onShowLatest }: EventsLis
             </Button>
           }
         >
-          More new events arrived than fit in one page.
+          {view.full
+            ? `Live added ${LIVE_ROW_LIMIT} new events. Show the latest to continue.`
+            : "More new events arrived than fit in one page."}
         </Banner>
       ) : null}
       <div className="overflow-hidden rounded-lg border border-border bg-surface">{content()}</div>

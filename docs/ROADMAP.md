@@ -51,7 +51,7 @@ right after P0, once the GitHub remote existed, instead of waiting for P11.
 
 ---
 
-## P1 — Foundations and design system · `design-foundations`
+## P1 — Foundations and design system · `design-foundations` ✅ done (2026-12-11)
 
 **Goal:** tokens and the reusable atoms every screen uses.
 
@@ -107,7 +107,7 @@ right after P0, once the GitHub remote existed, instead of waiting for P11.
 
 ---
 
-## P4 — Event detail and replay · `event-detail✅`
+## P4 — Event detail and replay · `event-detail` ✅ done (2026-12-11)
 
 - Header + meta grid; Replay primary action.
 - Body tab: JSON pretty view with collapse + raw toggle, copy, **Download** via fetch + blob
@@ -123,7 +123,7 @@ right after P0, once the GitHub remote existed, instead of waiting for P11.
 
 ---
 
-## P5 — Delivery detail · `delivery-detail✅`
+## P5 — Delivery detail · `delivery-detail` ✅ done (2026-12-14)
 
 - Side sheet from any list + full page at `/deliveries/:id` (same component).
 - Header: badge (with derived paused), destination, event link, attempts n/max, created/completed,
@@ -137,7 +137,7 @@ right after P0, once the GitHub remote existed, instead of waiting for P11.
 
 ---
 
-## P6 — Deliveries list · `deliveries-list✅`
+## P6 — Deliveries list · `deliveries-list` ✅ done (2026-12-14)
 
 - Status tabs (All + 6 statuses) mapped to `?status=`; dead letter emphasised (count per decision 2).
 - Filters: destination, event id. Columns as in the design; row actions Cancel / Replay event / open sheet.
@@ -203,7 +203,7 @@ right after P0, once the GitHub remote existed, instead of waiting for P11.
 
 ---
 
-## P11 — Polish and hardening · `ui-polish`
+## P11 — Polish and hardening · `ui-polish` ✅ done (2026-12-15)
 
 - Audit every view for loading / empty / error / 404 states and reduced motion.
 - Accessibility pass: focus rings, labels, contrast on dark surfaces, keyboard paths for sheet and dialogs.

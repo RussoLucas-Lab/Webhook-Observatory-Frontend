@@ -20,6 +20,7 @@ function ProjectNotFound({ id }: { id: string }) {
       <EmptyState
         icon={SearchX}
         title="Project not found"
+        heading
         description={<p className="font-mono text-xs break-all">{id}</p>}
         action={
           <Button asChild variant="outline" size="sm">
@@ -53,6 +54,7 @@ function ProjectDetail({ id }: { id: string }) {
       <div className={PAGE}>
         <ErrorState
           title="Could not load project"
+          heading
           detail={error?.detail ?? project.error.message}
           requestId={error?.requestId ?? undefined}
           onRetry={() => void project.refetch()}

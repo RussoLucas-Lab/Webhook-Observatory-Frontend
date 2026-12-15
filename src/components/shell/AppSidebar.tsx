@@ -11,6 +11,7 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
   SidebarRail,
+  useSidebar,
 } from "@/components/ui/sidebar";
 import { currentHandle, SECTION_PATHS, type Section } from "@/routes/handle";
 
@@ -32,10 +33,16 @@ function NavItem({
   icon: LucideIcon;
   active: boolean;
 }) {
+  const { setOpenMobile } = useSidebar();
   return (
     <SidebarMenuItem>
       <SidebarMenuButton asChild isActive={active} tooltip={label}>
-        <Link to={SECTION_PATHS[section]} aria-current={active ? "page" : undefined}>
+        <Link
+          to={SECTION_PATHS[section]}
+          aria-current={active ? "page" : undefined}
+          // Below 768 px the sidebar is a sheet over the content: choosing a screen closes it.
+          onClick={() => setOpenMobile(false)}
+        >
           <Icon aria-hidden="true" />
           <span>{label}</span>
         </Link>
