@@ -15,17 +15,19 @@ export function Breadcrumbs() {
   if (crumbs.length === 0) return null;
 
   return (
-    <Breadcrumb>
-      <BreadcrumbList className="gap-1.5 text-ui sm:gap-1.5">
+    <Breadcrumb className="min-w-0">
+      <BreadcrumbList className="flex-nowrap gap-1.5 text-ui whitespace-nowrap max-md:block max-md:truncate sm:gap-1.5">
         {crumbs.map((crumb, i) => {
           const last = i === crumbs.length - 1;
           return (
             <Fragment key={`${crumb.label}-${i}`}>
-              {i > 0 ? <BreadcrumbSeparator className="text-fg-fainter" /> : null}
-              <BreadcrumbItem>
+              {i > 0 ? (
+                <BreadcrumbSeparator className="text-fg-fainter max-md:mx-1 max-md:inline-block" />
+              ) : null}
+              <BreadcrumbItem className={cn("max-md:inline", last && "min-w-0")}>
                 {last ? (
                   <BreadcrumbPage
-                    className={crumb.mono ? "font-mono text-xs" : "max-w-64 truncate"}
+                    className={cn("max-w-64 truncate", crumb.mono && "font-mono text-xs")}
                   >
                     {crumb.label}
                   </BreadcrumbPage>

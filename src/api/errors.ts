@@ -14,6 +14,7 @@ export interface ApiErrorInit {
   instance?: string | null;
   requestId?: string | null;
   fieldErrors?: ApiFieldError[];
+  retryAfter?: number | null;
 }
 
 /** The API answered with a non-2xx response. Branch on `status`, never on message text. */
@@ -24,6 +25,8 @@ export class ApiError extends Error {
   readonly instance: string | null;
   readonly requestId: string | null;
   readonly fieldErrors: ApiFieldError[];
+  /** Seconds to wait, from `Retry-After`; null when absent or not a whole number. */
+  readonly retryAfter: number | null;
 
   constructor(init: ApiErrorInit) {
     super(init.detail);
@@ -34,6 +37,7 @@ export class ApiError extends Error {
     this.instance = init.instance ?? null;
     this.requestId = init.requestId ?? null;
     this.fieldErrors = init.fieldErrors ?? [];
+    this.retryAfter = init.retryAfter ?? null;
   }
 }
 

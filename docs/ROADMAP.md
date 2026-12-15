@@ -218,6 +218,11 @@ right after P0, once the GitHub remote existed, instead of waiting for P11.
 A session with the read-only key sees everything and can change nothing: write controls are visible, disabled and explain why,
 and the top bar says "Read-only". Needs a backend at `4afcf77` or later. `public-demo` builds on it.
 
+## P13 — Public demo · `public-demo` (code done 2026-12-15, deployment pending)
+
+One-click read-only demo, wake-up explanation, "Send demo webhook", narrow top bar, Cloudflare Pages hosting and
+`docs/DEPLOYMENT.md`. Needs a backend at `f5cae6e` or later with `DEMO_MODE=true`.
+
 ## Later (needs backend work, not v1)
 
 Tracked as gaps in `EXPLORE_RESULT.md` section 13: names embedded in deliveries/events (G7), reverse

@@ -15,6 +15,8 @@ export default defineConfig({
     setupFiles: ["src/test/setup.ts"],
     globals: false,
     css: false,
+    // A developer's demo key in `.env.local` must not turn the tests into a demo build.
+    env: { VITE_DEMO_API_KEY: "" },
     include: ["src/**/*.test.{ts,tsx}"],
   },
 });

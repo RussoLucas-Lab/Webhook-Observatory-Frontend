@@ -100,6 +100,16 @@ docs/
   - stop polling a delivery once it's terminal (`succeeded`, `dead_letter`, `cancelled`)
 - **Retention:** data older than 7 days (default) is deleted, so a previously valid id can return 404. Show the "removed by retention" state.
 
+## Public demo
+
+- A build with `VITE_DEMO_API_KEY` and an http(s) `VITE_API_BASE_URL` is a demo build. `src/features/demo/config.ts` is
+  the only place that reads them; without the key the app must behave as if the demo didn't exist.
+- **`VITE_` variables are public.** Only the backend's read-only key may go there; the entry refuses an `admin` key.
+- Shell demo features use `useIsDemo()` (the session is on the demo's API), whatever the key.
+- `POST /demo/webhooks` is the one write a read-only session can do, so it isn't a `WriteButton`.
+- `openapi.json` is generated from a backend with `DEMO_MODE=true`.
+- `public/_headers` must match `docker/security-headers.conf` (a test checks it). Deployment: `docs/DEPLOYMENT.md`.
+
 ## Domain gotchas (don't get these wrong)
 
 - **Delivery status:** `pending`, `processing`, `retry_scheduled`, `succeeded`, `dead_letter`, `cancelled`.

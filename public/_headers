@@ -1,0 +1,6 @@
+# Cloudflare Pages. Repeats docker/security-headers.conf; a test compares both files.
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: no-referrer
+  X-Frame-Options: DENY
+  Content-Security-Policy: frame-ancestors 'none'

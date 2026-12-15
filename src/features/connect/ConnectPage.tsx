@@ -14,6 +14,8 @@ import { useHealth, type HealthState } from "@/api/hooks/use-health";
 import { Banner } from "@/components/common/Banner";
 import { CopyButton } from "@/components/common/CopyButton";
 import { HealthDot } from "@/components/common/HealthDot";
+import { getDemoConfig } from "@/features/demo/config";
+import { DemoEntry } from "@/features/demo/DemoEntry";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
@@ -100,6 +102,10 @@ export default function ConnectPage() {
   const [staleReason, setStaleReason] = useState(false);
   const submitting = useRef(false);
 
+  // In a demo build the form starts closed, unless a rejected session has something to say.
+  const [demo] = useState(getDemoConfig);
+  const [formOpen, setFormOpen] = useState(() => demo === null || reason === "rejected");
+
   const baseUrlValue = useWatch({ control, name: "baseUrl" });
   const debouncedUrl = useDebounced(baseUrlValue, HEALTH_DEBOUNCE_MS);
   const healthUrl = isHttpUrl(debouncedUrl) ? normalizeBaseUrl(debouncedUrl) : null;
@@ -143,11 +149,7 @@ export default function ConnectPage() {
 
   return (
     <main className="grid min-h-screen place-items-center bg-background p-6">
-      <form
-        onSubmit={(e) => void handleSubmit(onSubmit)(e)}
-        noValidate
-        className="flex w-[380px] max-w-full flex-col gap-3.5"
-      >
+      <div className="flex w-[380px] max-w-full flex-col gap-3.5">
         <div className="flex items-center gap-2.5">
           <span
             aria-hidden="true"
@@ -158,111 +160,134 @@ export default function ConnectPage() {
           <h1 className="text-connect-title font-semibold tracking-tight">Webhook Observatory</h1>
         </div>
         <p className="text-fg-muted">
-          Receive, store and forward webhooks with retries. Connect to your instance.
+          Receive, store and forward webhooks with retries.
+          {demo ? null : " Connect to your instance."}
         </p>
 
-        <HealthLine baseUrl={healthUrl} />
-
-        <div className="flex flex-col gap-1">
-          <Label htmlFor="baseUrl" className="text-xs text-fg-muted">
-            API base URL
-          </Label>
-          <Input
-            id="baseUrl"
-            type="url"
-            autoComplete="url"
-            spellCheck={false}
-            className="font-mono"
-            aria-invalid={formState.errors.baseUrl ? true : undefined}
-            aria-describedby={formState.errors.baseUrl ? "baseUrl-error" : undefined}
-            {...register("baseUrl", { onChange: onEdit })}
-          />
-          {formState.errors.baseUrl ? (
-            <p id="baseUrl-error" className="text-xs text-status-dead">
-              {formState.errors.baseUrl.message}
-            </p>
-          ) : null}
-        </div>
-
-        <div className="flex flex-col gap-1">
-          <Label htmlFor="apiKey" className="text-xs text-fg-muted">
-            Admin API key
-          </Label>
-          <div className="flex gap-1.5">
-            <Input
-              id="apiKey"
-              type={revealed ? "text" : "password"}
-              autoComplete="off"
-              spellCheck={false}
-              className="font-mono"
-              aria-invalid={formState.errors.apiKey ? true : undefined}
-              aria-describedby={formState.errors.apiKey ? "apiKey-error" : undefined}
-              {...register("apiKey", { onChange: onEdit })}
-            />
+        {demo ? (
+          <>
+            <DemoEntry demo={demo} />
             <Button
               type="button"
-              variant="outline"
-              aria-pressed={revealed}
-              onClick={() => setRevealed((v) => !v)}
+              variant="ghost"
+              aria-expanded={formOpen}
+              onClick={() => setFormOpen((open) => !open)}
             >
-              {revealed ? "Hide" : "Show"}
+              Connect to your own instance
             </Button>
-          </div>
-          {formState.errors.apiKey ? (
-            <p id="apiKey-error" className="text-xs text-status-dead">
-              {formState.errors.apiKey.message}
-            </p>
-          ) : null}
-        </div>
-
-        {showRejected ? (
-          <Banner variant="danger" icon={XOctagon}>
-            Session key rejected (401). Check the admin API key.
-          </Banner>
-        ) : null}
-        {isNetworkError(error) ? (
-          <Banner variant="warning" icon={TriangleAlert}>
-            API unreachable, CORS isn&apos;t configured, or the server failed. Make sure this origin
-            (<code className="font-mono">{window.location.origin}</code>) is listed in{" "}
-            <code className="font-mono">CORS_ORIGINS</code>.
-          </Banner>
-        ) : null}
-        {isApiError(error) && error.status !== 401 ? (
-          <Banner variant="danger" icon={XOctagon}>
-            <p>{error.detail}</p>
-            {error.requestId ? (
-              <p className="mt-0.5 flex items-center gap-1 text-xs">
-                Request ID <span className="font-mono">{error.requestId}</span>
-                <CopyButton value={error.requestId} label="Copy request id" />
-              </p>
-            ) : null}
-          </Banner>
+          </>
         ) : null}
 
-        <div className="flex items-center gap-2">
-          <Controller
-            control={control}
-            name="remember"
-            render={({ field }) => (
-              <Checkbox
-                id="remember"
-                checked={field.value}
-                onCheckedChange={(checked) => {
-                  field.onChange(checked === true);
-                }}
-                onBlur={field.onBlur}
+        {formOpen ? (
+          <form
+            onSubmit={(e) => void handleSubmit(onSubmit)(e)}
+            noValidate
+            className="flex flex-col gap-3.5"
+          >
+            <HealthLine baseUrl={healthUrl} />
+
+            <div className="flex flex-col gap-1">
+              <Label htmlFor="baseUrl" className="text-xs text-fg-muted">
+                API base URL
+              </Label>
+              <Input
+                id="baseUrl"
+                type="url"
+                autoComplete="url"
+                spellCheck={false}
+                className="font-mono"
+                aria-invalid={formState.errors.baseUrl ? true : undefined}
+                aria-describedby={formState.errors.baseUrl ? "baseUrl-error" : undefined}
+                {...register("baseUrl", { onChange: onEdit })}
               />
-            )}
-          />
-          <Label htmlFor="remember" className="font-normal text-fg-secondary">
-            Remember on this device
-          </Label>
-        </div>
+              {formState.errors.baseUrl ? (
+                <p id="baseUrl-error" className="text-xs text-status-dead">
+                  {formState.errors.baseUrl.message}
+                </p>
+              ) : null}
+            </div>
 
-        <Button type="submit" disabled={validate.isPending}>
-          {validate.isPending ? "Connecting…" : "Connect"}
-        </Button>
-      </form>
+            <div className="flex flex-col gap-1">
+              <Label htmlFor="apiKey" className="text-xs text-fg-muted">
+                Admin API key
+              </Label>
+              <div className="flex gap-1.5">
+                <Input
+                  id="apiKey"
+                  type={revealed ? "text" : "password"}
+                  autoComplete="off"
+                  spellCheck={false}
+                  className="font-mono"
+                  aria-invalid={formState.errors.apiKey ? true : undefined}
+                  aria-describedby={formState.errors.apiKey ? "apiKey-error" : undefined}
+                  {...register("apiKey", { onChange: onEdit })}
+                />
+                <Button
+                  type="button"
+                  variant="outline"
+                  aria-pressed={revealed}
+                  onClick={() => setRevealed((v) => !v)}
+                >
+                  {revealed ? "Hide" : "Show"}
+                </Button>
+              </div>
+              {formState.errors.apiKey ? (
+                <p id="apiKey-error" className="text-xs text-status-dead">
+                  {formState.errors.apiKey.message}
+                </p>
+              ) : null}
+            </div>
+
+            {showRejected ? (
+              <Banner variant="danger" icon={XOctagon}>
+                Session key rejected (401). Check the admin API key.
+              </Banner>
+            ) : null}
+            {isNetworkError(error) ? (
+              <Banner variant="warning" icon={TriangleAlert}>
+                API unreachable, CORS isn&apos;t configured, or the server failed. Make sure this
+                origin (<code className="font-mono">{window.location.origin}</code>) is listed in{" "}
+                <code className="font-mono">CORS_ORIGINS</code>.
+              </Banner>
+            ) : null}
+            {isApiError(error) && error.status !== 401 ? (
+              <Banner variant="danger" icon={XOctagon}>
+                <p>{error.detail}</p>
+                {error.requestId ? (
+                  <p className="mt-0.5 flex items-center gap-1 text-xs">
+                    Request ID <span className="font-mono">{error.requestId}</span>
+                    <CopyButton value={error.requestId} label="Copy request id" />
+                  </p>
+                ) : null}
+              </Banner>
+            ) : null}
+
+            <div className="flex items-center gap-2">
+              <Controller
+                control={control}
+                name="remember"
+                render={({ field }) => (
+                  <Checkbox
+                    id="remember"
+                    checked={field.value}
+                    onCheckedChange={(checked) => {
+                      field.onChange(checked === true);
+                    }}
+                    onBlur={field.onBlur}
+                  />
+                )}
+              />
+              <Label htmlFor="remember" className="font-normal text-fg-secondary">
+                Remember on this device
+              </Label>
+            </div>
+
+            <Button type="submit" disabled={validate.isPending}>
+              {validate.isPending ? "Connecting…" : "Connect"}
+            </Button>
+          </form>
+        ) : null}
+      </div>
     </main>
   );
 }

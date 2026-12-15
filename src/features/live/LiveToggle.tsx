@@ -1,4 +1,3 @@
-import { useReadOnly } from "@/features/session/session-store";
 import { useNow } from "@/hooks/use-now";
 import { cn } from "@/lib/utils";
 import { useLive } from "./live-context";
@@ -13,7 +12,6 @@ function formatAgo(ms: number): string {
 export function LiveToggle() {
   const { live, setLive, lastUpdatedAt } = useLive();
   const now = useNow(1000);
-  const readOnly = useReadOnly();
 
   let text = "";
   if (!live) text = "paused";
@@ -36,10 +34,8 @@ export function LiveToggle() {
       />
       Live
       {text ? (
-        // The "Read-only" label needs this room in a narrow top bar.
-        <span className={cn("font-mono text-label text-fg-muted", readOnly && "max-sm:sr-only")}>
-          {text}
-        </span>
+        // A narrow top bar has no room for it; the dot still says whether Live is on.
+        <span className="font-mono text-label text-fg-muted max-md:hidden">{text}</span>
       ) : null}
     </button>
   );

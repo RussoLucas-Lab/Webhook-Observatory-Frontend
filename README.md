@@ -22,6 +22,14 @@ separate FastAPI repository.
 
 Stack: React, TypeScript (strict), Vite, Tailwind CSS v4, shadcn/ui, TanStack Query, React Router, Recharts, Vitest.
 
+## Public demo
+
+A build with `VITE_DEMO_API_KEY` and `VITE_API_BASE_URL` offers "Try the live demo": one click into a read-only session,
+with "Send demo webhook" to watch deliveries, retries and dead letters live. The demo server is free and sleeps when
+nobody uses it, so the first visit takes about a minute. To deploy it, see [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
+
+The link to the live demo goes here once it is deployed.
+
 ## Prerequisites
 
 - Node 22 (see `.nvmrc`) and npm.
@@ -55,10 +63,11 @@ npm run check:api    # offline: schema.ts is what openapi.json generates (CI run
 
 Copy `.env.example` to `.env.local` if you need to override the defaults. Never commit `.env` files.
 
-| Variable            | Default                              | Purpose                                           |
-| ------------------- | ------------------------------------ | ------------------------------------------------- |
-| `VITE_API_BASE_URL` | `http://localhost:8000`              | Default API URL, prefilled on the Connect screen. |
-| `OPENAPI_URL`       | `http://localhost:8000/openapi.json` | Where `npm run gen:api` fetches the schema from.  |
+| Variable            | Default                              | Purpose                                             |
+| ------------------- | ------------------------------------ | --------------------------------------------------- |
+| `VITE_API_BASE_URL` | `http://localhost:8000`              | Default API URL, prefilled on the Connect screen.   |
+| `VITE_DEMO_API_KEY` | unset                                | Makes a demo build. **Public:** read-only key only. |
+| `OPENAPI_URL`       | `http://localhost:8000/openapi.json` | Where `npm run gen:api` fetches the schema from.    |
 
 ## Container
 
@@ -82,7 +91,8 @@ Then open `http://localhost:8080`.
 ## API types
 
 `openapi.json` and `src/api/schema.ts` are generated and must not be edited by hand. They match backend commit
-`4afcf77`. To regenerate them, start the backend and run `npm run gen:api`.
+`f5cae6e`, **running with `DEMO_MODE=true`**, which adds the demo routes and their `429`. To regenerate them, start the
+backend in that mode and run `npm run gen:api`; a normal backend would produce a diff.
 
 `npm run check:api` needs no backend: it checks that `src/api/schema.ts` is what the committed `openapi.json`
 generates, so it finds a hand-edited file or a half-committed regeneration. It can't tell that the backend changed:
