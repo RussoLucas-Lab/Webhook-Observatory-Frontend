@@ -1,5 +1,5 @@
 import type { FormEventHandler, ReactNode } from "react";
-import type { SubmitFailure } from "@/api/submit-error";
+import { UNKNOWN_SAVE, type SubmitFailure } from "@/api/submit-error";
 import { SubmitFailureBanner } from "@/components/common/FormErrors";
 import { Button } from "@/components/ui/button";
 import {
@@ -10,7 +10,6 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { UNKNOWN_SAVE } from "./settings-failure";
 
 interface SettingsDialogProps {
   open: boolean;

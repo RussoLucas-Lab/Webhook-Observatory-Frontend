@@ -187,7 +187,7 @@ right after P0, once the GitHub remote existed, instead of waiting for P11.
 
 ---
 
-## P10 — Destinations · `destinations`
+## P10 — Destinations · `destinations` ✅ done (2026-12-14)
 
 - Create and edit form: name, URL, timeout (1000–30000), max attempts (1–10), auth header (name + write-only
   value, "•••• set", remove = `null`).

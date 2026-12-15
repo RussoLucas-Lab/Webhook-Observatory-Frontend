@@ -1,12 +1,12 @@
 import { useRef, useState } from "react";
 import { useRevokeEndpoint, type Endpoint } from "@/api/hooks/use-endpoints";
-import type { SubmitFailure } from "@/api/submit-error";
+import { failureOf, type SubmitFailure } from "@/api/submit-error";
 import { ConfirmDialog } from "@/components/common/ConfirmDialog";
 import { SubmitFailureBanner } from "@/components/common/FormErrors";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { HeaderChip } from "./HeaderChip";
-import { closesDialog, failureOf } from "./settings-failure";
+import { closesDialog } from "./settings-failure";
 
 const UNKNOWN = "The endpoint may or may not have been revoked. Revoking again is safe.";
 

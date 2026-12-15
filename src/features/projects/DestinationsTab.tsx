@@ -14,6 +14,7 @@ import {
 import { formatDuration } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { PaginatedCard } from "./PaginatedCard";
+import type { OnCreate } from "./ProjectSetupGuide";
 import { ResourceEmpty } from "./ResourceEmpty";
 import { RowLink } from "@/components/common/RowLink";
 import { CELL, HEAD, HEAD_ROW, MONO, ROW } from "@/components/common/table-classes";
@@ -75,10 +76,10 @@ function DestinationsTable({
 
 interface DestinationsTabProps {
   projectId: string;
-  onCreateEndpoint: (opener: HTMLElement) => void;
+  onCreate: OnCreate;
 }
 
-export function DestinationsTab({ projectId, onCreateEndpoint }: DestinationsTabProps) {
+export function DestinationsTab({ projectId, onCreate }: DestinationsTabProps) {
   const list = useProjectDestinationsInfinite(projectId);
   return (
     <PaginatedCard
@@ -86,11 +87,7 @@ export function DestinationsTab({ projectId, onCreateEndpoint }: DestinationsTab
       errorTitle="Could not load destinations"
       columns={COLUMNS.length}
       empty={
-        <ResourceEmpty
-          projectId={projectId}
-          title="No destinations yet"
-          onCreateEndpoint={onCreateEndpoint}
-        />
+        <ResourceEmpty projectId={projectId} title="No destinations yet" onCreate={onCreate} />
       }
     >
       {(destinations) => <DestinationsTable destinations={destinations} />}

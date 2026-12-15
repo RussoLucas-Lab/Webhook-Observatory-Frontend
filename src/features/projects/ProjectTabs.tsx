@@ -3,10 +3,12 @@ import { Plus } from "lucide-react";
 import { Link, useSearchParams } from "react-router";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { NewDestinationDialog } from "@/features/destinations/NewDestinationDialog";
 import { NewEndpoint } from "@/features/endpoints/NewEndpoint";
 import { DestinationsTab } from "./DestinationsTab";
 import { EndpointsTab } from "./EndpointsTab";
 import { ProjectEventsTab } from "./ProjectEventsTab";
+import type { OnCreate } from "./ProjectSetupGuide";
 
 const TABS = ["endpoints", "destinations", "events"] as const;
 type Tab = (typeof TABS)[number];
@@ -18,14 +20,14 @@ function parseTab(value: string | null): Tab {
 export function ProjectTabs({ projectId }: { projectId: string }) {
   const [params, setParams] = useSearchParams();
   const tab = parseTab(params.get("tab"));
-  const [creating, setCreating] = useState(false);
+  const [creating, setCreating] = useState<Parameters<OnCreate>[0] | null>(null);
   const opener = useRef<HTMLElement | null>(null);
   const tabList = useRef<HTMLDivElement>(null);
 
-  function createEndpoint(from: HTMLElement) {
+  const create: OnCreate = (resource, from) => {
     opener.current = from;
-    setCreating(true);
-  }
+    setCreating(resource);
+  };
 
   /** The guide, and its button with it, can be gone by the time the dialogs close. */
   function restoreFocus() {
@@ -65,10 +67,20 @@ export function ProjectTabs({ projectId }: { projectId: string }) {
           <Button
             size="sm"
             className="mb-1"
-            onClick={(event) => createEndpoint(event.currentTarget)}
+            onClick={(event) => create("endpoint", event.currentTarget)}
           >
             <Plus aria-hidden="true" />
             New endpoint
+          </Button>
+        ) : null}
+        {tab === "destinations" ? (
+          <Button
+            size="sm"
+            className="mb-1"
+            onClick={(event) => create("destination", event.currentTarget)}
+          >
+            <Plus aria-hidden="true" />
+            New destination
           </Button>
         ) : null}
         {tab === "events" ? (
@@ -78,19 +90,25 @@ export function ProjectTabs({ projectId }: { projectId: string }) {
         ) : null}
       </div>
       <TabsContent value="endpoints">
-        <EndpointsTab projectId={projectId} onCreateEndpoint={createEndpoint} />
+        <EndpointsTab projectId={projectId} onCreate={create} />
       </TabsContent>
       <TabsContent value="destinations">
-        <DestinationsTab projectId={projectId} onCreateEndpoint={createEndpoint} />
+        <DestinationsTab projectId={projectId} onCreate={create} />
       </TabsContent>
       <TabsContent value="events" className="flex flex-col gap-3">
-        <ProjectEventsTab projectId={projectId} onCreateEndpoint={createEndpoint} />
+        <ProjectEventsTab projectId={projectId} onCreate={create} />
       </TabsContent>
-      {/* Outside the panels: the first endpoint replaces the guide that opened the form. */}
+      {/* Outside the panels: the first resource replaces the guide that opened its form. */}
       <NewEndpoint
         projectId={projectId}
-        open={creating}
-        onClose={() => setCreating(false)}
+        open={creating === "endpoint"}
+        onClose={() => setCreating(null)}
+        onRestoreFocus={restoreFocus}
+      />
+      <NewDestinationDialog
+        projectId={projectId}
+        open={creating === "destination"}
+        onClose={() => setCreating(null)}
         onRestoreFocus={restoreFocus}
       />
     </Tabs>

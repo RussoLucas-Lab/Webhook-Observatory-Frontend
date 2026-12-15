@@ -1,4 +1,3 @@
-import { useCallback } from "react";
 import {
   queryOptions,
   useMutation,
@@ -8,6 +7,7 @@ import {
 } from "@tanstack/react-query";
 import { request } from "@/api/client";
 import { isApiError, NetworkError } from "@/api/errors";
+import { useForgetful } from "@/api/hooks/use-forgetful";
 import { queryKeys } from "@/api/query-keys";
 import type { components } from "@/api/schema";
 import { toastApiError } from "@/api/toast";
@@ -84,29 +84,6 @@ function recoverEndpoint(queryClient: QueryClient, { id, project_id }: EndpointR
 export interface IngestSecret {
   token: string;
   url: string;
-}
-
-/**
- * Keeps the variables of a mutation, which can hold the signature secret, out of the cache
- * once the request has settled.
- */
-function useForgetful<Data, Variables>(mutation: {
-  mutateAsync: (variables: Variables) => Promise<Data>;
-  reset: () => void;
-  isPending: boolean;
-}) {
-  const { mutateAsync, reset, isPending } = mutation;
-  const save = useCallback(
-    async (variables: Variables) => {
-      try {
-        return await mutateAsync(variables);
-      } finally {
-        reset();
-      }
-    },
-    [mutateAsync, reset],
-  );
-  return { save, isPending };
 }
 
 /**

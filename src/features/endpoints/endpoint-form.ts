@@ -5,40 +5,18 @@
  */
 import { z } from "zod";
 import type { components } from "@/api/schema";
+import { headerProblem, nameRule, secretRule } from "@/lib/form-rules";
 
 type Schemas = components["schemas"];
 type Endpoint = Schemas["EndpointRead"];
 
-export const NAME_MAX = 120;
-export const HEADER_MAX = 100;
 export const SECRET_MAX = 255;
 export const DEFAULT_SIGNATURE_HEADER = "X-Signature";
-
-/** The HTTP token alphabet: no spaces, colons or line breaks. */
-const HEADER_NAME = /^[!#$%&'*+\-.^_`|~0-9A-Za-z]+$/;
-/** What the API rejects in a secret: a pasted line break would fail every signature. */
-const UNSAFE_IN_SECRET = /[\p{Cc}\p{Cs}]/u;
-
-/** Code points, like the API counts. */
-const length = (value: string) => [...value].length;
 
 /** Header names don't depend on case. */
 const sameHeader = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
 
 const SAME_HEADER = "Use a different header than the";
-
-const name = z
-  .string()
-  .refine((value) => value.trim().length > 0, "Enter a name")
-  .refine((value) => length(value.trim()) <= NAME_MAX, `Use ${NAME_MAX} characters or fewer`);
-
-function headerProblem(value: string): string | null {
-  const header = value.trim();
-  if (header === "") return "Enter a header name";
-  if (header.length > HEADER_MAX) return `Use ${HEADER_MAX} characters or fewer`;
-  if (!HEADER_NAME.test(header)) return "Use a header name without spaces or colons";
-  return null;
-}
 
 function checkHeader(value: string, context: z.RefinementCtx) {
   const problem = headerProblem(value);
@@ -52,14 +30,11 @@ const eventIdHeader = z.string().superRefine((value, context) => {
   if (value.trim() !== "") checkHeader(value, context);
 });
 
-const secret = z
-  .string()
-  .refine((value) => length(value) <= SECRET_MAX, `Use ${SECRET_MAX} characters or fewer`)
-  .refine((value) => !UNSAFE_IN_SECRET.test(value), "Remove line breaks and control characters");
+const secret = secretRule(SECRET_MAX);
 
 export const createSchema = z
   .object({
-    name,
+    name: nameRule,
     signature_secret: secret,
     signature_header: signatureHeader,
     event_id_header: eventIdHeader,

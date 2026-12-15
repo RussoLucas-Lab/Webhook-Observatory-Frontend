@@ -48,6 +48,7 @@ interface Options {
   destinations?: StubHandler;
   events?: StubHandler;
   links?: Schemas["DestinationRead"][];
+  createDestination?: StubHandler;
 }
 
 function setup({
@@ -58,6 +59,7 @@ function setup({
   destinations = { json: destinationsPage(sampleDestinations) },
   events = { json: eventsPage([]) },
   links = [],
+  createDestination = { status: 201, json: activeDestination },
 }: Options = {}) {
   // What the API holds: a successful PATCH changes it.
   let stored = paymentsProject;
@@ -73,6 +75,7 @@ function setup({
       }),
     [`GET ${DETAIL}/endpoints`]: endpoints,
     [`GET ${DETAIL}/destinations`]: destinations,
+    [`POST ${DETAIL}/destinations`]: createDestination,
     "GET /api/v1/events": events,
     [`GET /api/v1/events/${event.id}`]: {
       json: { ...eventDetailSample, id: event.id, deliveries: [] },
@@ -408,10 +411,7 @@ describe("setup guide", () => {
   const steps = () =>
     within(screen.getByRole("list", { name: "Setup steps" })).getAllByRole("listitem");
   const guide = () => screen.findByRole("list", { name: "Setup steps" });
-  const noDestinationButton = () =>
-    expect(
-      screen.queryByRole("button", { name: /new destination|create destination/i }),
-    ).not.toBeInTheDocument();
+  const createDestination = () => screen.queryByRole("button", { name: "Create destination" });
   const noApiRequest = () =>
     expect(screen.queryByRole("button", { name: "Copy API request" })).not.toBeInTheDocument();
   const createButton = () => screen.queryByRole("button", { name: "Create endpoint" });
@@ -431,23 +431,44 @@ describe("setup guide", () => {
     await waitFor(() => expect(steps()[1]).toHaveAttribute("aria-current", "step"));
     expect(steps()[0]).toHaveTextContent("(Done)");
     noApiRequest();
-    noDestinationButton();
+    expect(createDestination()).not.toBeInTheDocument();
 
     await user.click(createButton()!);
     expect(await screen.findByRole("dialog", { name: "New endpoint" })).toBeInTheDocument();
   });
 
-  it("shows the destination request when only destinations are missing", async () => {
-    setup({
-      route: `/projects/${ID}?tab=destinations`,
-      destinations: { json: destinationsPage([]) },
+  it.each([
+    ["?tab=destinations", "Destinations"],
+    ["?tab=events", "Events"],
+  ])("creates the missing destination from %s and moves on", async (search, name) => {
+    let items: Schemas["DestinationRead"][] = [];
+    const { user } = setup({
+      route: `/projects/${ID}${search}`,
+      destinations: () => ({ json: destinationsPage(items) }),
+      createDestination: () => {
+        items = [activeDestination];
+        return { status: 201, json: activeDestination };
+      },
     });
     await guide();
     await waitFor(() => expect(steps()[2]).toHaveAttribute("aria-current", "step"));
-    expect(steps()[2]).toHaveTextContent(`POST /api/v1/projects/${ID}/destinations`);
-    expect(screen.getByRole("button", { name: "Copy API request" })).toBeInTheDocument();
     expect(createButton()).not.toBeInTheDocument();
-    noDestinationButton();
+    noApiRequest();
+
+    await user.click(createDestination()!);
+    const dialog = within(await screen.findByRole("dialog", { name: "New destination" }));
+    await user.type(dialog.getByLabelText("Name"), "Billing");
+    await user.type(dialog.getByLabelText("URL"), "https://hooks.example.com/billing{Enter}");
+
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+    expect(tab(name)).toHaveAttribute("aria-selected", "true");
+    if (name === "Events") {
+      await waitFor(() => expect(steps()[3]).toHaveAttribute("aria-current", "step"));
+      expect(steps()[2]).toHaveTextContent("(Done)");
+    } else {
+      expect(await screen.findByRole("table")).toHaveTextContent("Billing");
+    }
+    noApiRequest();
   });
 
   it("sends to the newest active endpoint to link", async () => {
@@ -463,7 +484,7 @@ describe("setup guide", () => {
     );
     expect(createButton()).not.toBeInTheDocument();
     noApiRequest();
-    noDestinationButton();
+    expect(createDestination()).not.toBeInTheDocument();
   });
 
   it("sends to the newest endpoint when none is active", async () => {

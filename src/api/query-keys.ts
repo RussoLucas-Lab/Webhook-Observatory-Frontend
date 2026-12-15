@@ -26,8 +26,6 @@ export const queryKeys = {
   destinations: {
     all: ["destinations"] as const,
     detail: (id: string) => ["destinations", "detail", id] as const,
-    deliveries: (id: string, params: Params = {}) =>
-      ["destinations", "detail", id, "deliveries", params] as const,
   },
   events: {
     all: ["events"] as const,
