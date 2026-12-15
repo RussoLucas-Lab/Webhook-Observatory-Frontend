@@ -1,10 +1,9 @@
-import { ArrowLeftRight, FolderKanban, LayoutDashboard, List, Palette, Radar } from "lucide-react";
+import { ArrowLeftRight, FolderKanban, LayoutDashboard, List, Radar } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { Link, useMatches } from "react-router";
 import {
   Sidebar,
   SidebarContent,
-  SidebarFooter,
   SidebarGroup,
   SidebarHeader,
   SidebarMenu,
@@ -80,20 +79,6 @@ export function AppSidebar() {
           </nav>
         </SidebarGroup>
       </SidebarContent>
-      {import.meta.env.DEV ? (
-        <SidebarFooter>
-          <nav aria-label="Development">
-            <SidebarMenu>
-              <NavItem
-                section="foundations"
-                label="Foundations"
-                icon={Palette}
-                active={activeSection === "foundations"}
-              />
-            </SidebarMenu>
-          </nav>
-        </SidebarFooter>
-      ) : null}
       <SidebarRail />
     </Sidebar>
   );
