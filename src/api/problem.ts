@@ -16,6 +16,10 @@ function isProblem(value: unknown): value is Partial<ValidationProblemDetail> & 
   return typeof v.status === "number" && typeof v.detail === "string";
 }
 
+function parseRetryAfter(value: string | null): number | null {
+  return value !== null && /^\d+$/.test(value) ? Number(value) : null;
+}
+
 function toFieldError(error: FieldError): ApiFieldError {
   const [first, ...rest] = error.loc;
   if (typeof first === "string" && LOCATIONS.includes(first)) {
@@ -27,6 +31,7 @@ function toFieldError(error: FieldError): ApiFieldError {
 /** Builds an ApiError from a failed response. Never throws, whatever the body looks like. */
 export function parseProblem(response: Response, bodyText: string): ApiError {
   const requestId = response.headers.get("X-Request-ID");
+  const retryAfter = parseRetryAfter(response.headers.get("Retry-After"));
   let parsed: unknown;
   try {
     parsed = JSON.parse(bodyText);
@@ -42,6 +47,7 @@ export function parseProblem(response: Response, bodyText: string): ApiError {
       detail: parsed.detail,
       instance: typeof parsed.instance === "string" ? parsed.instance : null,
       requestId,
+      retryAfter,
       fieldErrors: errors
         .filter((e): e is FieldError => Array.isArray(e?.loc) && typeof e?.msg === "string")
         .map(toFieldError),
@@ -53,6 +59,7 @@ export function parseProblem(response: Response, bodyText: string): ApiError {
     title: response.statusText || `HTTP ${response.status}`,
     detail: GENERIC_ERROR_DETAIL,
     requestId,
+    retryAfter,
   });
 }
 

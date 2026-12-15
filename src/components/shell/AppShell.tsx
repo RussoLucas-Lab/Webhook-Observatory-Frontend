@@ -3,10 +3,12 @@ import { Outlet } from "react-router";
 import { useConnectivity } from "@/api/connectivity";
 import { Banner } from "@/components/common/Banner";
 import { SidebarProvider } from "@/components/ui/sidebar";
+import { useIsDemo } from "@/features/demo/config";
 import { LiveProvider } from "@/features/live/live-context";
 import { TriangleAlert } from "lucide-react";
 import { AppSidebar } from "./AppSidebar";
 import { TopBar } from "./TopBar";
+import { useRecovery } from "./use-recovery";
 import { useCrumbs } from "./use-crumbs";
 import { useDocumentTitle } from "./use-document-title";
 import { useMainNavigation } from "./use-main-navigation";
@@ -17,10 +19,18 @@ function readSidebarOpen(): boolean {
 
 function UnreachableBanner() {
   const { unreachable } = useConnectivity();
+  const demo = useIsDemo();
   if (!unreachable) return null;
   return (
-    <Banner variant="warning" icon={TriangleAlert} title="API unreachable" className="m-3 mb-0">
-      It may be down, blocked by CORS, or failing with a server error.
+    <Banner
+      variant="warning"
+      icon={TriangleAlert}
+      title={demo ? "The demo server is waking up" : "API unreachable"}
+      className="m-3 mb-0"
+    >
+      {demo
+        ? "It takes about a minute. The screens recover by themselves."
+        : "It may be down, blocked by CORS, or failing with a server error."}
     </Banner>
   );
 }
@@ -30,6 +40,7 @@ export function AppShell() {
   const { title } = useCrumbs();
   useDocumentTitle(title);
   useMainNavigation(main);
+  useRecovery();
   // The first part of the title names the screen for a screen reader.
   const label = title?.split(" · ")[0];
 
