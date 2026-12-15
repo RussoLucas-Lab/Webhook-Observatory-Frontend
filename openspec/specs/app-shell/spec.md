@@ -33,8 +33,8 @@ tokens only (no hard-coded hex), following the prototype's dimensions (sidebar a
 The sidebar SHALL show the product mark and "Observatory", then the nav items in this order: Events, Deliveries,
 Dashboard, Projects (decision 1), each with a lucide icon and label, as links. The item whose section contains the
 current route SHALL be marked active (`aria-current="page"`), including detail routes (`/events/:id` → Events;
-`/projects/:id`, `/endpoints/:id`, `/destinations/:id` → Projects). A "Foundations" link SHALL appear at the bottom
-only in development builds. The sidebar SHALL be collapsible to an icon rail with a labelled toggle button and a
+`/projects/:id`, `/endpoints/:id`, `/destinations/:id` → Projects). The sidebar SHALL NOT link to the development-only
+Foundations page, which is opened by its URL. The sidebar SHALL be collapsible to an icon rail with a labelled toggle button and a
 keyboard shortcut, with tooltips on icons when collapsed, and SHALL remember its state.
 
 #### Scenario: Order and active item
@@ -45,8 +45,8 @@ keyboard shortcut, with tooltips on icons when collapsed, and SHALL remember its
 - **WHEN** the user activates the collapse toggle
 - **THEN** only icons are shown and each icon still has an accessible name
 
-#### Scenario: Foundations hidden in production
-- **WHEN** the app is built for production
+#### Scenario: No Foundations link
+- **WHEN** the app runs in development
 - **THEN** the sidebar has no Foundations link
 
 ### Requirement: Breadcrumbs
