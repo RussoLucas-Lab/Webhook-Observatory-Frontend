@@ -1,3 +1,5 @@
+import { APP_TITLE } from "@/components/shell/use-crumbs";
+import { useDocumentTitle } from "@/components/shell/use-document-title";
 import { useEffect, useRef, useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation } from "@tanstack/react-query";
@@ -77,6 +79,7 @@ function HealthLine({ baseUrl }: { baseUrl: string | null }) {
 }
 
 export default function ConnectPage() {
+  useDocumentTitle(`Connect · ${APP_TITLE}`);
   const navigate = useNavigate();
   const location = useLocation();
   const reason = useClearReason();

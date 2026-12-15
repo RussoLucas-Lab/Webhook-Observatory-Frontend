@@ -132,3 +132,164 @@ describe("advanceLiveView", () => {
     );
   });
 });
+
+describe("advanceLiveView, limit of rows added by polls", () => {
+  const PAGE = 1000;
+  const when = (n: number) =>
+    new Date(Date.UTC(2026, 11, 10) + n * 1000).toISOString().replace(/Z$/, "000Z");
+  const dl = (n: number, overrides: Partial<Delivery> = {}) =>
+    deliveryItem(n, when(n), { status: "pending", ...overrides });
+  const range = (from: number, to: number, overrides: Partial<Delivery> = {}) =>
+    Array.from({ length: to - from + 1 }, (_, i) => dl(from + i, overrides));
+
+  function run(
+    loaded: Delivery[],
+    heads: Delivery[][],
+    status?: DeliveryStatus,
+    page = PAGE,
+  ): LiveView {
+    let current = advanceLiveView(
+      emptyLiveView,
+      { key: "k", status, loaded, head: undefined, opened: undefined },
+      page,
+    );
+    heads.forEach((items, i) => {
+      current = advanceLiveView(
+        current,
+        { key: "k", status, loaded, head: { items, at: i + 1 }, opened: undefined },
+        page,
+      );
+    });
+    return current;
+  }
+
+  it("is full at 500 added rows, and adds no more", () => {
+    const loaded = [dl(0)];
+    let current = run(loaded, [[dl(0), ...range(1, 500)]]);
+    expect(current.full).toBe(true);
+    expect(current.rows).toHaveLength(501);
+
+    current = advanceLiveView(
+      current,
+      {
+        key: "k",
+        status: undefined,
+        loaded,
+        head: { items: range(0, 510), at: 99 },
+        opened: undefined,
+      },
+      PAGE,
+    );
+    expect(current.added).toEqual([]);
+    expect(current.rows).toHaveLength(501);
+  });
+
+  it("keeps updating the rows shown at the limit", () => {
+    const loaded = [dl(0)];
+    const full = run(loaded, [[dl(0), ...range(1, 500)]]);
+    const done = dl(250, { status: "succeeded", updated_at: when(9999) });
+    const current = advanceLiveView(
+      full,
+      {
+        key: "k",
+        status: undefined,
+        loaded,
+        head: { items: [...range(0, 249), done, ...range(251, 501)], at: 99 },
+        opened: undefined,
+      },
+      PAGE,
+    );
+    expect(current.rows.find((d) => d.id === done.id)?.status).toBe("succeeded");
+    expect(current.rows).toHaveLength(501);
+  });
+
+  it("removes rows that no longer match the tab, also at the limit", () => {
+    const loaded = [dl(0)];
+    const full = run(loaded, [[dl(0), ...range(1, 500)]], "pending");
+    const done = dl(250, { status: "succeeded", updated_at: when(9999) });
+    const current = advanceLiveView(
+      full,
+      { key: "k", status: "pending", loaded, head: { items: [done], at: 99 }, opened: undefined },
+      PAGE,
+    );
+    expect(current.rows.some((d) => d.id === done.id)).toBe(false);
+  });
+
+  it("doesn't count rows from loaded pages", () => {
+    const current = run(range(0, 599), [range(0, 609)]);
+    expect(current.full).toBe(false);
+    expect(current.rows).toHaveLength(610);
+  });
+
+  it("doesn't count rows that left the tab", () => {
+    // 600 deliveries pass through the Pending tab; each is gone from the next head.
+    let current = run([], []);
+    const poll = { at: 0 };
+    for (let n = 1; n <= 600; n++) {
+      current = advanceLiveView(
+        current,
+        {
+          key: "k",
+          status: "pending",
+          loaded: [],
+          head: {
+            items: [dl(n), dl(n, { status: "succeeded", updated_at: when(n + 10_000) })].slice(
+              0,
+              1,
+            ),
+            at: ++poll.at,
+          },
+          opened: undefined,
+        },
+        PAGE,
+      );
+      current = advanceLiveView(
+        current,
+        {
+          key: "k",
+          status: "pending",
+          loaded: [],
+          head: {
+            items: [dl(n, { status: "succeeded", updated_at: when(n + 10_000) })],
+            at: ++poll.at,
+          },
+          opened: undefined,
+        },
+        PAGE,
+      );
+    }
+    expect(current.rows).toHaveLength(0);
+    expect(current.full).toBe(false);
+
+    current = advanceLiveView(
+      current,
+      {
+        key: "k",
+        status: "pending",
+        loaded: [],
+        head: { items: [dl(700)], at: ++poll.at },
+        opened: undefined,
+      },
+      PAGE,
+    );
+    expect(ids(current)).toEqual([700]);
+  });
+
+  it("is full together with a gap", () => {
+    const loaded = [dl(0)];
+    const full = run(loaded, [[dl(0), ...range(1, 500)]]);
+    const current = advanceLiveView(
+      full,
+      {
+        key: "k",
+        status: undefined,
+        loaded,
+        head: { items: range(1000, 1009), at: 99 },
+        opened: undefined,
+      },
+      10,
+    );
+    expect(current.gap).toBe(true);
+    expect(current.full).toBe(true);
+  });
+});

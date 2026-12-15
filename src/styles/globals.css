@@ -24,13 +24,14 @@
   --wo-border: #1d2025;
   --wo-border-subtle: #15181c;
   --wo-border-control: #23272d;
+  --wo-border-field: #5f656e;
   --wo-border-strong: #2a2e35;
 
   /* Text */
   --wo-text: #e6e8eb;
   --wo-text-secondary: #c3c8d0;
   --wo-text-muted: #8b929c;
-  --wo-text-faint: #6b7078;
+  --wo-text-faint: #7c828b;
   --wo-text-fainter: #4a4f57;
 
   /* Accent and links */
@@ -45,7 +46,7 @@
   --wo-status-processing: #4aa3ff;
   --wo-status-pending: #8b929c;
   --wo-status-paused: #a78bfa;
-  --wo-status-neutral: #6b7078;
+  --wo-status-neutral: #868c95;
 
   /* Banners */
   --wo-banner-danger-bg: #2a1014;
@@ -72,7 +73,7 @@
   --wo-syntax-boolean: #c792ea;
   --wo-syntax-null: var(--wo-text-faint);
   --wo-syntax-punctuation: var(--wo-text-secondary);
-  --wo-syntax-line-number: var(--wo-text-fainter);
+  --wo-syntax-line-number: var(--wo-text-faint);
 
   /* List row that just arrived through a Live poll */
   --wo-row-new: color-mix(in srgb, var(--wo-accent) 7%, transparent);
@@ -172,6 +173,7 @@
   --color-surface-selected: var(--wo-surface-selected);
   --color-border-subtle: var(--wo-border-subtle);
   --color-border-control: var(--wo-border-control);
+  --color-border-field: var(--wo-border-field);
   --color-border-strong: var(--wo-border-strong);
   --color-fg: var(--wo-text);
   --color-fg-secondary: var(--wo-text-secondary);
@@ -239,7 +241,7 @@
 
 @layer base {
   * {
-    @apply border-border outline-ring/50;
+    @apply border-border outline-ring;
   }
   body {
     @apply bg-background text-foreground text-ui;
@@ -252,6 +254,9 @@
     ::before,
     ::after {
       transition-duration: 0.01ms !important;
+      animation-duration: 0.01ms !important;
+      animation-delay: 0s !important;
+      animation-iteration-count: 1 !important;
     }
   }
 }

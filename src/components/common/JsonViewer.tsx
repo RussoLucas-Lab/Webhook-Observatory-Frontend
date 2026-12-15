@@ -4,6 +4,8 @@ import type { JsonNode } from "@/lib/json-tokens";
 import { cn } from "@/lib/utils";
 
 export const DEFAULT_CHILD_LIMIT = 200;
+/** Children added by each activation of "Show more". */
+export const CHILD_STEP = 1000;
 
 interface JsonViewerProps {
   tree: JsonNode;
@@ -18,7 +20,8 @@ interface JsonViewerProps {
 interface ViewState {
   tree: JsonNode;
   toggled: ReadonlyMap<string, boolean>;
-  revealed: ReadonlySet<string>;
+  /** Children added beyond `childLimit`, per container. */
+  revealed: ReadonlyMap<string, number>;
 }
 
 interface Controller {
@@ -103,7 +106,7 @@ function Row({ node, path, label, depth, last, ctl }: RowProps) {
   const children: [string | null, JsonNode, string][] = isObject
     ? node.entries.map(([key, value], index) => [key, value, `${path}.${key}#${index}`])
     : node.items.map((value, index) => [null, value, `${path}[${index}]`]);
-  const shown = ctl.state.revealed.has(path) ? children.length : ctl.childLimit;
+  const shown = ctl.childLimit + (ctl.state.revealed.get(path) ?? 0);
   const hidden = children.length - shown;
   const name = displayPath(path);
 
@@ -155,7 +158,9 @@ function Row({ node, path, label, depth, last, ctl }: RowProps) {
                 onClick={() => ctl.reveal(path)}
                 className="ml-5 cursor-pointer rounded-xs text-xs text-link outline-none hover:text-link-hover focus-visible:ring-2 focus-visible:ring-ring"
               >
-                {`Show ${hidden} more`}
+                {hidden > CHILD_STEP
+                  ? `Show ${CHILD_STEP} more (${hidden} left)`
+                  : `Show ${hidden} more`}
               </button>
             ) : null}
           </div>
@@ -200,13 +205,13 @@ export function JsonViewer({
   const [state, setState] = useState<ViewState>({
     tree,
     toggled: new Map(),
-    revealed: new Set(),
+    revealed: new Map(),
   });
   // A different tree (another event, another body) drops the old expansion state.
   const current =
     state.tree === tree
       ? state
-      : { tree, toggled: new Map<string, boolean>(), revealed: new Set<string>() };
+      : { tree, toggled: new Map<string, boolean>(), revealed: new Map<string, number>() };
   if (current !== state) setState(current);
 
   const ctl: Controller = {
@@ -215,7 +220,11 @@ export function JsonViewer({
     state: current,
     toggle: (path, expanded) =>
       setState((prev) => ({ ...prev, toggled: new Map(prev.toggled).set(path, expanded) })),
-    reveal: (path) => setState((prev) => ({ ...prev, revealed: new Set(prev.revealed).add(path) })),
+    reveal: (path) =>
+      setState((prev) => ({
+        ...prev,
+        revealed: new Map(prev.revealed).set(path, (prev.revealed.get(path) ?? 0) + CHILD_STEP),
+      })),
   };
 
   return (

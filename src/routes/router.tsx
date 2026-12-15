@@ -2,6 +2,7 @@ import { createBrowserRouter, Navigate, type RouteObject } from "react-router";
 import { AppShell } from "@/components/shell/AppShell";
 import type { RouteHandle } from "./handle";
 import { RedirectIfConnected, RequireSession } from "./RequireSession";
+import { RouteError } from "./RouteError";
 
 export function createRoutes(): RouteObject[] {
   const shellChildren: RouteObject[] = [
@@ -107,6 +108,7 @@ export function createRoutes(): RouteObject[] {
   return [
     {
       element: <RedirectIfConnected />,
+      errorElement: <RouteError />,
       children: [
         {
           path: "connect",
@@ -119,8 +121,17 @@ export function createRoutes(): RouteObject[] {
     },
     {
       element: <RequireSession />,
+      errorElement: <RouteError />,
       hydrateFallbackElement: <></>,
-      children: [{ path: "/", element: <AppShell />, children: shellChildren }],
+      children: [
+        {
+          path: "/",
+          element: <AppShell />,
+          errorElement: <RouteError />,
+          // No path: a screen's error renders in the shell's outlet, so the shell stays usable.
+          children: [{ errorElement: <RouteError />, children: shellChildren }],
+        },
+      ],
     },
   ];
 }

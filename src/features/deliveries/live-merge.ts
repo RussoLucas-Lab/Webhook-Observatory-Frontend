@@ -3,7 +3,7 @@
  * Unlike the Events list, a row leaves as soon as the app knows its status changed.
  */
 import type { components } from "@/api/schema";
-import { compareInstants, hasGap } from "@/features/live/live-list";
+import { compareInstants, hasGap, LIVE_ROW_LIMIT } from "@/features/live/live-list";
 import type { DeliveryStatus } from "@/lib/status";
 
 type Delivery = components["schemas"]["DeliveryRead"];
@@ -45,6 +45,8 @@ export interface LiveView {
   /** Ids the latest poll added. */
   added: string[];
   gap: boolean;
+  /** Polls added `LIVE_ROW_LIMIT` rows: no more are added, the ones shown still update. */
+  full: boolean;
 }
 
 export const emptyLiveView: LiveView = {
@@ -58,6 +60,7 @@ export const emptyLiveView: LiveView = {
   rows: [],
   added: [],
   gap: false,
+  full: false,
 };
 
 /** The later `updated_at` wins. `winsTie` orders the sources: opened, head, loaded. */
@@ -92,7 +95,7 @@ export function advanceLiveView(previous: LiveView, input: LiveViewInput, limit:
   const base = seeded ? previous : emptyLiveView;
   const known = new Map(base.known);
   const left = new Map(base.left);
-  let { appliedAt, gap } = base;
+  let { appliedAt, gap, full } = base;
   let added: string[] = [];
 
   for (const row of loaded) keepNewest(known, row, false);
@@ -101,13 +104,24 @@ export function advanceLiveView(previous: LiveView, input: LiveViewInput, limit:
     appliedAt = head.at;
     const ordered = [...known.values()].sort(newestFirst);
     gap = hasGap(head.items, ordered, limit, (row) => row.created_at);
-    if (!gap) {
-      if (seeded) {
-        const listed = new Set([...base.rows, ...loaded].map((row) => row.id));
-        added = head.items.filter((row) => !listed.has(row.id)).map((row) => row.id);
-      }
+    const listed = new Set([...base.rows, ...loaded].map((row) => row.id));
+    const fresh = head.items.filter(
+      (row) => !listed.has(row.id) && (!status || row.status === status),
+    );
+    // Rows in a loaded page, and rows that left the tab, don't count: only what polls added.
+    const loadedIds = new Set(loaded.map((row) => row.id));
+    const count = base.rows.filter((row) => !loadedIds.has(row.id)).length;
+    if (!full && count + fresh.length > LIVE_ROW_LIMIT) full = true;
+
+    if (full) {
+      // Rows already known keep up with their status; no row is added.
+      for (const row of head.items) if (known.has(row.id)) keepNewest(known, row, true);
+      if (!gap) markLeft(known, left, head.items, limit);
+    } else if (!gap) {
+      if (seeded) added = fresh.map((row) => row.id);
       for (const row of head.items) keepNewest(known, row, true);
       markLeft(known, left, head.items, limit);
+      full = count + fresh.length === LIVE_ROW_LIMIT;
     }
   }
 
@@ -122,5 +136,5 @@ export function advanceLiveView(previous: LiveView, input: LiveViewInput, limit:
     })
     .sort(newestFirst);
 
-  return { ...inputs, appliedAt, known, left, rows, added, gap };
+  return { ...inputs, appliedAt, known, left, rows, added, gap, full };
 }

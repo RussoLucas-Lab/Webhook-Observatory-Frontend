@@ -10,7 +10,6 @@ import { SectionCard } from "@/components/common/SectionCard";
 import { SkeletonTable } from "@/components/common/Skeletons";
 import { StatusBadge } from "@/components/common/StatusBadge";
 import { CELL, HEAD, HEAD_ROW, MONO, ROW } from "@/components/common/table-classes";
-import { Timestamp } from "@/components/common/Timestamp";
 import {
   Table,
   TableBody,
@@ -19,8 +18,9 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { EventRowLink } from "@/features/events/EventRowLink";
 import { useLive } from "@/features/live/live-context";
-import { EMPTY_VALUE, formatBytes, shortId } from "@/lib/format";
+import { EMPTY_VALUE, formatBytes } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
 const COLUMNS = ["Received", "Delivery", "External id", "Size"];
@@ -41,13 +41,7 @@ function EventsRows({ events }: { events: components["schemas"]["EventSummary"][
         {events.map((event) => (
           <TableRow key={event.id} className={ROW}>
             <TableCell className={cn(CELL, "text-fg-secondary")}>
-              <Link
-                to={`/events/${event.id}`}
-                aria-label={`Event ${shortId(event.id)}`}
-                className="rounded-xs outline-none after:absolute after:inset-0 focus-visible:after:ring-2 focus-visible:after:ring-ring focus-visible:after:ring-inset"
-              >
-                <Timestamp value={event.received_at} className="relative z-10" />
-              </Link>
+              <EventRowLink event={event} />
             </TableCell>
             <TableCell className={CELL}>
               <span className="flex items-center gap-2">

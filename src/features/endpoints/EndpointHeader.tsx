@@ -30,7 +30,9 @@ function EnabledSwitch({ endpoint }: { endpoint: Endpoint }) {
       <Switch
         id="endpoint-enabled"
         checked={endpoint.status === "active"}
-        disabled={isPending}
+        // Not `disabled`, which would drop the focus. `inFlight` ignores the clicks meanwhile.
+        aria-disabled={isPending || undefined}
+        className="aria-disabled:opacity-50"
         onCheckedChange={(enabled) => void toggle(enabled)}
       />
       <Label htmlFor="endpoint-enabled" className="font-normal text-fg-secondary">

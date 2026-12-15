@@ -1,6 +1,11 @@
 /** Pure helpers that combine the polled first page with the pages already loaded. */
 import type { components } from "@/api/schema";
-import { compareInstants, hasGap as hasListGap, newIds } from "@/features/live/live-list";
+import {
+  compareInstants,
+  hasGap as hasListGap,
+  LIVE_ROW_LIMIT,
+  newIds,
+} from "@/features/live/live-list";
 
 type EventSummary = components["schemas"]["EventSummary"];
 
@@ -47,6 +52,8 @@ export interface LiveView {
   /** Ids the latest poll added. */
   added: string[];
   gap: boolean;
+  /** Polls added `LIVE_ROW_LIMIT` rows: no more are added, the ones shown still update. */
+  full: boolean;
 }
 
 export const emptyLiveView: LiveView = {
@@ -57,6 +64,7 @@ export const emptyLiveView: LiveView = {
   rows: [],
   added: [],
   gap: false,
+  full: false,
 };
 
 export function advanceLiveView(
@@ -71,17 +79,36 @@ export function advanceLiveView(
 
   const seeded = previous.key === key && previous.loaded !== undefined;
   const base = seeded ? previous : emptyLiveView;
-  let { polled, gap } = base;
+  let { polled, gap, full } = base;
   let added: string[] = [];
 
   if (head && head !== base.head) {
     const known = mergeEvents(base.polled, loaded);
+    const knownIds = new Set(known.map((event) => event.id));
     gap = hasGap(head, known, limit);
-    if (!gap) {
-      polled = mergeEvents(head, base.polled);
-      if (seeded) added = newIds(new Set(known.map((event) => event.id)), head);
+    if (full) {
+      polled = mergeEvents(
+        head.filter((event) => knownIds.has(event.id)),
+        base.polled,
+      );
+    } else if (!gap) {
+      const fresh = newIds(knownIds, head);
+      // Rows that are in a loaded page don't count: they came from the user, not from polls.
+      const loadedIds = new Set(loaded.map((event) => event.id));
+      const count = base.polled.filter((event) => !loadedIds.has(event.id)).length;
+      if (count + fresh.length > LIVE_ROW_LIMIT) {
+        full = true;
+        polled = mergeEvents(
+          head.filter((event) => knownIds.has(event.id)),
+          base.polled,
+        );
+      } else {
+        full = count + fresh.length === LIVE_ROW_LIMIT;
+        polled = mergeEvents(head, base.polled);
+        if (seeded) added = fresh;
+      }
     }
   }
 
-  return { key, head, loaded, polled, gap, added, rows: mergeEvents(polled, loaded) };
+  return { key, head, loaded, polled, gap, added, full, rows: mergeEvents(polled, loaded) };
 }

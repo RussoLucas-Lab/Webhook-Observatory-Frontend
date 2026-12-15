@@ -305,6 +305,20 @@ describe("opening a delivery", () => {
     expect(search(app)).toBe("?status=dead_letter");
   });
 
+  it("shows no level 1 heading for a missing delivery inside the sheet", async () => {
+    setup({
+      route: `/deliveries?delivery=${open.id}`,
+      rows: [open],
+      routes: {
+        [keys(open.id).detail]: failure(404, "Delivery not found."),
+        [keys(open.id).attempts]: failure(404, "Delivery not found."),
+      },
+    });
+    const dialog = await screen.findByRole("dialog");
+    expect(await within(dialog).findByText("Delivery not found")).toBeInTheDocument();
+    expect(within(dialog).queryAllByRole("heading", { level: 1 })).toHaveLength(0);
+  });
+
   it("does not open from the event link or the copy button", async () => {
     const app = setup({
       rows: [open],

@@ -7,10 +7,12 @@ interface NotFoundStateProps {
   resource: string;
   id?: string;
   action?: ReactNode;
+  /** A whole screen: the title is its level 1 heading. */
+  heading?: boolean;
   className?: string;
 }
 
-export function NotFoundState({ resource, id, action, className }: NotFoundStateProps) {
+export function NotFoundState({ resource, id, action, heading, className }: NotFoundStateProps) {
   return (
     <EmptyState
       icon={SearchX}
@@ -24,6 +26,7 @@ export function NotFoundState({ resource, id, action, className }: NotFoundState
         </>
       }
       action={action}
+      heading={heading}
       className={className}
     />
   );

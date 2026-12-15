@@ -38,13 +38,14 @@ Named as in the prototype's Foundations page. Map them to shadcn CSS variables i
 | — (selected) | `#171a1e` / `#1a1d22` | Nav hover / selected item, segmented control "on", chips |
 | `--border` | `#1d2025` | Card and table borders |
 | — (row divider) | `#15181c` | Lines between rows |
-| — (control border) | `#23272d` | Inputs, buttons, outline controls |
+| — (control border) | `#23272d` | Outline buttons and toggles (their text identifies them) |
+| — (field border) | `#5f656e` | Text fields, selects, checkboxes and radios. Added in `ui-polish`: the prototype's `#23272d` is 1.24–1.30:1 on the surfaces, and WCAG asks for 3:1 (this is 3.17–3.33:1) |
 | `--border-strong` | `#2a2e35` | Inputs, chips, dialog borders |
 | `--text` | `#e6e8eb` | Primary text |
 | — (secondary text) | `#c3c8d0` | Values in tables |
 | `--text-muted` | `#8b929c` | Labels, secondary info |
-| — (faint text) | `#6b7078` | Help text, `[REDACTED]`, captions |
-| — (fainter) | `#4a4f57` | Separators, line numbers |
+| — (faint text) | `#7c828b` | Help text, `[REDACTED]`, captions, line numbers. The prototype's `#6b7078` is 3.61–3.93:1 and AA asks for 4.5:1 (this is 4.64–5.05:1) |
+| — (fainter) | `#4a4f57` | Decorative separators only |
 | `--accent` | `#6e8bff` | Primary buttons, active tab underline, focus, live row highlight |
 | — (link) | `#8da2ff` / hover `#b4c1ff` | Links, event-id links, JSON keys, header names |
 
@@ -61,7 +62,7 @@ Unnamed shades in the prototype (marked —) should become named tokens too (e.g
 | `--status-processing` | `#4aa3ff` | `processing`, `in_progress` (pulsing glyph) |
 | `--status-pending` | `#8b929c` | `pending`, `disabled` |
 | `--status-paused` | `#a78bfa` | derived **paused**, `abandoned` |
-| — (neutral) | `#6b7078` | `cancelled`, `no_deliveries` |
+| — (neutral) | `#868c95` | `cancelled`, `no_deliveries`. The prototype's `#6b7078` is 3.25–3.51:1 on its badge tint; this is 4.61–4.99:1 |
 
 Other semantic colours used for banners:
 

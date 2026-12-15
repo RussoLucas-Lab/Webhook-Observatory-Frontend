@@ -62,7 +62,9 @@ describe("routing and session guard", () => {
     stubFetch(health);
     seedSession();
     renderApp({ route: "/nope" });
-    expect(await screen.findByText("Page not found")).toBeInTheDocument();
+    expect(
+      await screen.findByRole("heading", { level: 1, name: "Page not found" }),
+    ).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Go to Events" })).toHaveAttribute("href", "/events");
     expect(screen.getByRole("navigation", { name: "Main" })).toBeInTheDocument();
   });

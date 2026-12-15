@@ -250,7 +250,9 @@ describe("enable switch", () => {
     await user.click(enabled());
 
     expect(enabled()).toBeChecked();
-    await waitFor(() => expect(enabled()).toBeDisabled());
+    // aria-disabled, not disabled: the focus stays on the switch while it saves.
+    await waitFor(() => expect(enabled()).toHaveAttribute("aria-disabled", "true"));
+    expect(enabled()).toHaveFocus();
     expect(patches()[0]!.body).toBe('{"status":"disabled"}');
 
     held.release();
@@ -556,7 +558,7 @@ describe("recent events", () => {
   it("shows the newest of the endpoint and links to all of them", async () => {
     const { callsTo } = setup({ events: { json: eventsPage([event]) } });
     await heading();
-    expect(await recent().findByRole("link", { name: "Event e0000000" })).toHaveAttribute(
+    expect(await recent().findByRole("link", { name: /^Event e0000000,/ })).toHaveAttribute(
       "href",
       `/events/${event.id}`,
     );
@@ -589,10 +591,22 @@ describe("recent events", () => {
     expect(callsTo("/api/v1/events")).toHaveLength(before);
   });
 
+  it("has one focus stop per event, the link, with no focusable time inside", async () => {
+    setup({ events: { json: eventsPage([event, eventItem(2, "2026-12-10T13:00:00.000000Z")]) } });
+    await heading();
+    const links = await recent().findAllByRole("link", { name: /^Event e0000000,/ });
+    expect(links).toHaveLength(2);
+    for (const link of links) expect(link.querySelector("[tabindex]")).toBeNull();
+    // Two events and "All events": three focus stops in the block.
+    expect(recent().getAllByRole("link")).toHaveLength(3);
+  });
+
   it("keeps its error in its own block", async () => {
     setup({ events: { status: 500, problem: problemBody(500, "Events broke") } });
     await heading();
     expect(await recent().findByText("Events broke")).toBeInTheDocument();
+    // The block adds no level 1 heading: the endpoint's name is the only one.
+    expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
     expect(recent().getByRole("button", { name: "Retry" })).toBeInTheDocument();
     expect(enabled()).toBeEnabled();
     expect(signature().getByRole("button", { name: "Change" })).toBeEnabled();

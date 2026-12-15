@@ -26,6 +26,7 @@ function EndpointNotFound({ id }: { id: string }) {
       <EmptyState
         icon={SearchX}
         title="Endpoint not found"
+        heading
         description={<p className="font-mono text-xs break-all">{id}</p>}
         action={
           <Button asChild variant="outline" size="sm">
@@ -78,6 +79,7 @@ function EndpointDetail({ id }: { id: string }) {
       <div className={PAGE}>
         <ErrorState
           title="Could not load endpoint"
+          heading
           detail={error?.detail ?? endpoint.error.message}
           requestId={error?.requestId ?? undefined}
           onRetry={() => void endpoint.refetch()}

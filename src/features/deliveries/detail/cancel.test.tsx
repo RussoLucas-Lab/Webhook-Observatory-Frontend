@@ -176,7 +176,7 @@ describe("cancel", () => {
       () => (gone ? failure(404, "Delivery not found.") : { json: open }),
     );
     await app.user.click(confirmButton());
-    expect(await screen.findByText("Delivery not found", { selector: "p" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Delivery not found" })).toBeInTheDocument();
     expect(dialog()).not.toBeInTheDocument();
     expect(error).toHaveBeenCalledTimes(1);
   });

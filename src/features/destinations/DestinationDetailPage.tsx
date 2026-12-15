@@ -29,6 +29,7 @@ function DestinationNotFound({ id }: { id: string }) {
       <EmptyState
         icon={SearchX}
         title="Destination not found"
+        heading
         description={<p className="font-mono text-xs break-all">{id}</p>}
         action={
           <Button asChild variant="outline" size="sm">
@@ -93,6 +94,7 @@ function DestinationDetail({ id }: { id: string }) {
       <div className={PAGE}>
         <ErrorState
           title="Could not load destination"
+          heading
           detail={error?.detail ?? destination.error.message}
           requestId={error?.requestId ?? undefined}
           onRetry={() => void destination.refetch()}

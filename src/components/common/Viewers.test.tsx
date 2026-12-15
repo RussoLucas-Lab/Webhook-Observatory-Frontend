@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 import { parseJsonTree } from "@/lib/json-tokens";
@@ -61,6 +61,22 @@ describe("JsonViewer", () => {
     expect(screen.queryByRole("button", { name: /Show \d+ more/ })).not.toBeInTheDocument();
   });
 
+  it("reveals a big container 1,000 children at a time", async () => {
+    const user = userEvent.setup();
+    const items = Array.from({ length: 1500 }, (_, i) => i).join(",");
+    render(<JsonViewer tree={tree(`[${items}]`)} />);
+    expect(screen.getByText("199")).toBeInTheDocument();
+    expect(screen.queryByText("200")).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Show 1000 more (1300 left)" }));
+    expect(screen.getByText("1199")).toBeInTheDocument();
+    expect(screen.queryByText("1200")).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Show 300 more" }));
+    expect(screen.getByText("1499")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Show \d+ more/ })).not.toBeInTheDocument();
+  });
+
   it("shows numbers as received and strings as text, never markup", () => {
     render(
       <JsonViewer
@@ -110,6 +126,33 @@ describe("TextViewer", () => {
     expect(screen.getByText("l5")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /Show all/ })).not.toBeInTheDocument();
   });
+
+  // Large DOMs: role queries and user-event are slow in jsdom, so these use plain queries.
+  it("reveals long text 5,000 lines at a time", () => {
+    const text = Array.from({ length: 7500 }, (_, i) => `l${i + 1}`).join("\n");
+    const { container } = render(<TextViewer text={text} />);
+    const button = () => container.querySelector("button");
+    expect(container.querySelectorAll("pre")).toHaveLength(2000);
+
+    expect(button()).toHaveTextContent("Show 5000 more lines (5500 left)");
+    fireEvent.click(button()!);
+    expect(container.querySelectorAll("pre")).toHaveLength(7000);
+
+    expect(button()).toHaveTextContent("Show all 7500 lines");
+    fireEvent.click(button()!);
+    expect(container.querySelectorAll("pre")).toHaveLength(7500);
+    expect(button()).toBeNull();
+  }, 20_000);
+
+  it("starts again with a different text", () => {
+    const long = (prefix: string) =>
+      Array.from({ length: 12_000 }, (_, i) => `${prefix}${i}`).join("\n");
+    const { container, rerender } = render(<TextViewer text={long("a")} />);
+    fireEvent.click(container.querySelector("button")!);
+    expect(container.querySelectorAll("pre")).toHaveLength(7000);
+    rerender(<TextViewer text={long("b")} />);
+    expect(container.querySelectorAll("pre")).toHaveLength(2000);
+  }, 20_000);
 
   it("preserves whitespace and blank lines", () => {
     const { container } = render(<TextViewer text={"  indented\n\nend"} />);

@@ -35,3 +35,13 @@ if (typeof window.matchMedia !== "function") {
       dispatchEvent: () => false,
     }) as MediaQueryList;
 }
+
+// jsdom has no Element.scrollTo (the shell scrolls its main area).
+if (typeof HTMLElement.prototype.scrollTo !== "function") {
+  HTMLElement.prototype.scrollTo = function scrollTo(
+    this: HTMLElement,
+    options?: ScrollToOptions | number,
+  ) {
+    this.scrollTop = typeof options === "object" ? (options.top ?? 0) : 0;
+  } as HTMLElement["scrollTo"];
+}

@@ -26,6 +26,7 @@ import { emptyCopy } from "./empty-copy";
 import { useDeliverySheet } from "./detail/use-delivery-sheet";
 import { hasActiveFilters } from "./filters";
 import { advanceLiveView, emptyLiveView } from "./live-merge";
+import { LIVE_ROW_LIMIT } from "@/features/live/live-list";
 import { RowActionDialogs, type RestoreRowFocus } from "./RowActionDialogs";
 import { useDeliveriesFilters } from "./use-deliveries-filters";
 import { useRowActions } from "./use-row-actions";
@@ -151,7 +152,7 @@ export default function DeliveriesPage() {
         selectedRef={selectedTab}
       >
         <DeliveriesFilterBar filters={filters} onChange={setFilters} onClearAll={clearAll} />
-        {view.gap ? (
+        {view.full || view.gap ? (
           <Banner
             variant="info"
             action={
@@ -160,7 +161,9 @@ export default function DeliveriesPage() {
               </Button>
             }
           >
-            More new deliveries arrived than fit in one page.
+            {view.full
+              ? `Live added ${LIVE_ROW_LIMIT} new deliveries. Show the latest to continue.`
+              : "More new deliveries arrived than fit in one page."}
           </Banner>
         ) : null}
         <div ref={table} className="overflow-hidden rounded-lg border border-border bg-surface">
