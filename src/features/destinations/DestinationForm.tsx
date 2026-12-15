@@ -6,6 +6,8 @@ import type { Destination } from "@/api/hooks/use-destinations";
 import { failureOf, readSaveError, UNKNOWN_SAVE, type SubmitFailure } from "@/api/submit-error";
 import { SubmitFailureBanner } from "@/components/common/FormErrors";
 import { Button } from "@/components/ui/button";
+import { useReadOnly } from "@/features/session/session-store";
+import { WriteButton } from "@/features/session/write-access";
 import { AuthHeaderFields } from "./AuthHeaderFields";
 import {
   AUTH_HEADER_REMOVAL,
@@ -53,10 +55,12 @@ export function DestinationForm({ destination, writer }: DestinationFormProps) {
   const [removeFailure, setRemoveFailure] = useState<SubmitFailure | null>(null);
   const removed = useRef(false);
   const removeButton = useRef<HTMLButtonElement>(null);
+  const readOnly = useReadOnly();
   const busy = writer.pending || saving !== null;
 
   async function submit(values: DestinationValues) {
-    if (writer.isBusy()) return;
+    // Enter in a field submits the form without its button.
+    if (readOnly || writer.isBusy()) return;
     setFailure(null);
     setNote(null);
     const patch = toDestinationPatch(destination, values);
@@ -130,7 +134,7 @@ export function DestinationForm({ destination, writer }: DestinationFormProps) {
           idPrefix={ID}
           register={register}
           errors={errors}
-          readOnly={saving !== null}
+          readOnly={readOnly || saving !== null}
           notes={{
             url: destination.has_auth_header
               ? `${nextAttempt} The auth header is also sent to a new URL.`
@@ -145,7 +149,7 @@ export function DestinationForm({ destination, writer }: DestinationFormProps) {
           errors={errors}
           editing
           isSet={destination.has_auth_header}
-          readOnly={saving !== null}
+          readOnly={readOnly || saving !== null}
           onRemove={
             destination.has_auth_header
               ? () => {
@@ -161,13 +165,13 @@ export function DestinationForm({ destination, writer }: DestinationFormProps) {
         {failure ? <SubmitFailureBanner failure={failure} unknownMessage={UNKNOWN_SAVE} /> : null}
         <div className="flex flex-wrap items-center gap-2">
           {/* Not `disabled`, which would drop the focus; a second save is ignored. */}
-          <Button
+          <WriteButton
             type="submit"
             aria-disabled={busy || undefined}
             className="aria-disabled:opacity-50"
           >
             {saveLabel}
-          </Button>
+          </WriteButton>
           {isDirty ? (
             <Button
               type="button"

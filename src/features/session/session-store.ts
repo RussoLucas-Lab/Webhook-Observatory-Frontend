@@ -1,8 +1,11 @@
 import { useSyncExternalStore } from "react";
+import type { components } from "@/api/schema";
 
 export interface Session {
   baseUrl: string;
   apiKey: string;
+  /** What the key can do, as the API said on Connect. */
+  access: components["schemas"]["Access"];
 }
 
 export type ClearReason = "disconnected" | "rejected";
@@ -27,11 +30,16 @@ function readStored(storage: Storage): Session | null {
     if (!raw) return null;
     const parsed: unknown = JSON.parse(raw);
     if (typeof parsed !== "object" || parsed === null) return null;
-    const { baseUrl, apiKey } = parsed as Record<string, unknown>;
+    const { baseUrl, apiKey, access } = parsed as Record<string, unknown>;
     if (typeof baseUrl !== "string" || typeof apiKey !== "string" || !baseUrl || !apiKey) {
       return null;
     }
-    return { baseUrl: normalizeBaseUrl(baseUrl), apiKey };
+    return {
+      baseUrl: normalizeBaseUrl(baseUrl),
+      apiKey,
+      // Sessions saved before `access` existed used the admin key. The API decides anyway.
+      access: access === "read_only" ? "read_only" : "admin",
+    };
   } catch {
     return null;
   }
@@ -69,7 +77,7 @@ export function getLastBaseUrl(): string | null {
 
 /** Saves to localStorage when `remember`, else to sessionStorage; never both. */
 export function saveSession(input: Session, remember: boolean): void {
-  const session = { baseUrl: normalizeBaseUrl(input.baseUrl), apiKey: input.apiKey };
+  const session = { ...input, baseUrl: normalizeBaseUrl(input.baseUrl) };
   const [keep, drop] = remember ? [localStorage, sessionStorage] : [sessionStorage, localStorage];
   keep.setItem(SESSION_KEY, JSON.stringify(session));
   drop.removeItem(SESSION_KEY);
@@ -100,6 +108,11 @@ export function reloadSessionStore(): void {
 
 export function useSession(): Session | null {
   return useSyncExternalStore(subscribe, getState, getState).session;
+}
+
+/** Whether the key of the session can only read. */
+export function useReadOnly(): boolean {
+  return useSession()?.access === "read_only";
 }
 
 export function useClearReason(): ClearReason | null {

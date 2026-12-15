@@ -9,6 +9,7 @@ import { useLocation, useNavigate } from "react-router";
 import { z } from "zod";
 import { request } from "@/api/client";
 import { isApiError, isNetworkError } from "@/api/errors";
+import type { components } from "@/api/schema";
 import { useHealth, type HealthState } from "@/api/hooks/use-health";
 import { Banner } from "@/components/common/Banner";
 import { CopyButton } from "@/components/common/CopyButton";
@@ -105,13 +106,13 @@ export default function ConnectPage() {
 
   const validate = useMutation({
     mutationFn: (values: FormValues) =>
-      request("GET", "/api/v1/projects", {
-        query: { limit: 1 },
+      request<components["schemas"]["AccessRead"]>("GET", "/api/v1/access", {
         credentials: { baseUrl: values.baseUrl, apiKey: values.apiKey.trim() },
       }),
     meta: { skipAuthRedirect: true, errorToast: false },
-    onSuccess: (_data, values) => {
-      saveSession({ baseUrl: values.baseUrl, apiKey: values.apiKey.trim() }, values.remember);
+    onSuccess: ({ access }, values) => {
+      const session = { baseUrl: values.baseUrl, apiKey: values.apiKey.trim(), access };
+      saveSession(session, values.remember);
       void navigate(from ?? "/events", { replace: true });
     },
     onError: (error) => {

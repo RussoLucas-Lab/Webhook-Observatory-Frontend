@@ -26,6 +26,7 @@ describe("routing and session guard", () => {
     const id = deadLetterDelivery.id;
     stubFetch({
       ...health,
+      "GET /api/v1/access": { json: { access: "admin" } },
       [`GET /api/v1/deliveries/${id}`]: { json: deadLetterDelivery },
       [`GET /api/v1/deliveries/${id}/attempts`]: { json: { items: [] } },
     });

@@ -22,6 +22,7 @@ import { SectionCard } from "@/components/common/SectionCard";
 import { SkeletonCard, SkeletonLines } from "@/components/common/Skeletons";
 import { Button } from "@/components/ui/button";
 import { ReplayDialog } from "@/features/events/detail/ReplayDialog";
+import { WriteButton } from "@/features/session/write-access";
 import { useLive } from "@/features/live/live-context";
 import { deliveryDisplayStatus } from "@/lib/status";
 import { isUuid } from "@/lib/utils";
@@ -96,7 +97,7 @@ function DeliveryContent({ delivery, attempts, variant, sheetActions }: ContentP
   }
 
   const replayAction = (
-    <Button
+    <WriteButton
       ref={replayButton}
       size="sm"
       variant={variant === "page" ? "default" : "outline"}
@@ -105,7 +106,7 @@ function DeliveryContent({ delivery, attempts, variant, sheetActions }: ContentP
     >
       <RotateCw aria-hidden="true" />
       {loadEvent.isPending ? "Loading event…" : "Replay event"}
-    </Button>
+    </WriteButton>
   );
 
   const header = (

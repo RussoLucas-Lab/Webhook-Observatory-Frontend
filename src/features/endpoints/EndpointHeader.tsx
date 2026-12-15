@@ -3,9 +3,8 @@ import { useUpdateEndpoint, type Endpoint } from "@/api/hooks/use-endpoints";
 import { Banner } from "@/components/common/Banner";
 import { StatusBadge } from "@/components/common/StatusBadge";
 import { Timestamp } from "@/components/common/Timestamp";
-import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
-import { Switch } from "@/components/ui/switch";
+import { WriteButton, WriteSwitch } from "@/features/session/write-access";
 import { RevokeDialog } from "./RevokeDialog";
 
 /** Changes when the API answers, not before: it must not claim to receive when it doesn't. */
@@ -27,7 +26,7 @@ function EnabledSwitch({ endpoint }: { endpoint: Endpoint }) {
 
   return (
     <div className="flex items-center gap-2">
-      <Switch
+      <WriteSwitch
         id="endpoint-enabled"
         checked={endpoint.status === "active"}
         // Not `disabled`, which would drop the focus. `inFlight` ignores the clicks meanwhile.
@@ -68,7 +67,7 @@ export function EndpointHeader({
         {revoked ? null : (
           <div className="ml-auto flex items-center gap-3">
             <EnabledSwitch endpoint={endpoint} />
-            <Button
+            <WriteButton
               ref={revokeButton}
               variant="outline"
               size="sm"
@@ -76,7 +75,7 @@ export function EndpointHeader({
               onClick={() => setRevoking(true)}
             >
               Revoke
-            </Button>
+            </WriteButton>
           </div>
         )}
       </div>

@@ -4,17 +4,22 @@
 TBD - created by archiving change api-client-and-shell. Update Purpose after archive.
 ## Requirements
 ### Requirement: Session store
-The app SHALL keep the session (`baseUrl`, `apiKey`) in a single store readable outside React (by the API client and
-the query cache) and from React via a hook. The base URL SHALL be normalised by trimming whitespace and trailing
-slashes. On startup the store SHALL load a session from `localStorage` first, then `sessionStorage`.
+The app SHALL keep the session (`baseUrl`, `apiKey`, `access`) in a single store readable outside React and from React via a hook.
+`access` SHALL be `admin` or `read_only`; a stored session without a valid one SHALL be read as `admin`. The base URL SHALL be
+normalised by trimming whitespace and trailing slashes. On startup the store SHALL load a session from `localStorage` first, then
+`sessionStorage`.
 
 #### Scenario: Restored on reload
 - **WHEN** a session was saved with "Remember on this device" and the page reloads
-- **THEN** the user is still connected and no Connect screen is shown
+- **THEN** the user is still connected, with the same access, and no Connect screen is shown
 
 #### Scenario: Base URL normalised
 - **WHEN** a session is saved with base URL ` http://localhost:8000/ `
 - **THEN** the stored base URL is `http://localhost:8000`
+
+#### Scenario: Session from an earlier version
+- **WHEN** the stored session has a base URL and a key but no access
+- **THEN** the user is still connected, as `admin`
 
 ### Requirement: Remember on this device
 Saving a session with remember checked SHALL write it to `localStorage` and remove it from `sessionStorage`; with

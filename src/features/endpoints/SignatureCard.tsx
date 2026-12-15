@@ -4,7 +4,7 @@ import { useUpdateEndpoint, type Endpoint } from "@/api/hooks/use-endpoints";
 import { failureOf, UNKNOWN_SAVE, type SubmitFailure } from "@/api/submit-error";
 import { ConfirmDialog } from "@/components/common/ConfirmDialog";
 import { SubmitFailureBanner } from "@/components/common/FormErrors";
-import { Button } from "@/components/ui/button";
+import { WriteButton } from "@/features/session/write-access";
 import { EndpointCard } from "./EndpointCard";
 import { HeaderChip } from "./HeaderChip";
 import { closesDialog } from "./settings-failure";
@@ -60,16 +60,16 @@ export function SignatureCard({ endpoint }: { endpoint: Endpoint }) {
       )}
       {revoked ? null : (
         <div className="flex gap-2">
-          <Button
+          <WriteButton
             ref={mainButton}
             variant="outline"
             size="sm"
             onClick={() => setEdit({ open: true, base: endpoint })}
           >
             {signed ? "Change" : "Set secret"}
-          </Button>
+          </WriteButton>
           {signed ? (
-            <Button
+            <WriteButton
               ref={removeButton}
               variant="ghost"
               size="sm"
@@ -81,7 +81,7 @@ export function SignatureCard({ endpoint }: { endpoint: Endpoint }) {
               }}
             >
               Remove
-            </Button>
+            </WriteButton>
           ) : null}
         </div>
       )}

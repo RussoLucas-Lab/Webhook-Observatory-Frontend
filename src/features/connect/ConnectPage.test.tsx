@@ -7,7 +7,7 @@ import { renderWithProviders } from "@/test/render";
 import ConnectPage from "./ConnectPage";
 
 const health = { "GET /health": { json: { status: "ok" } } };
-const okProjects = { "GET /api/v1/projects": { json: { items: [], next_cursor: null } } };
+const okAccess = { "GET /api/v1/access": { json: { access: "admin" } } };
 
 afterEach(() => vi.unstubAllEnvs());
 
@@ -25,7 +25,7 @@ describe("ConnectPage", () => {
   });
 
   it("prefers the last used base URL", () => {
-    saveSession({ baseUrl: "http://last:1234", apiKey: "k" }, false);
+    saveSession({ baseUrl: "http://last:1234", apiKey: "k", access: "admin" }, false);
     clearSession("disconnected");
     stubFetch(health);
     renderWithProviders(<ConnectPage />);
@@ -59,7 +59,7 @@ describe("ConnectPage", () => {
   });
 
   it("blocks an invalid URL without sending the validation request", async () => {
-    const stub = stubFetch({ ...health, ...okProjects });
+    const stub = stubFetch({ ...health, ...okAccess });
     const user = userEvent.setup();
     renderWithProviders(<ConnectPage />);
     const url = screen.getByLabelText("API base URL");
@@ -68,14 +68,14 @@ describe("ConnectPage", () => {
     await fillKey(user);
     await user.click(screen.getByRole("button", { name: "Connect" }));
     expect(await screen.findByText(/Enter an http or https URL/)).toBeInTheDocument();
-    expect(stub.calls.some((c) => c.path === "/api/v1/projects")).toBe(false);
+    expect(stub.calls.some((c) => c.path === "/api/v1/access")).toBe(false);
   });
 
   it.each([
     [false, "sessionStorage", "localStorage"],
     [true, "localStorage", "sessionStorage"],
   ] as const)("saves the session (remember=%s)", async (remember, kept, other) => {
-    const stub = stubFetch({ ...health, ...okProjects });
+    const stub = stubFetch({ ...health, ...okAccess });
     const user = userEvent.setup();
     renderWithProviders(<ConnectPage />);
     await fillKey(user, "k-xyz");
@@ -87,15 +87,14 @@ describe("ConnectPage", () => {
     expect(storages[kept].getItem("wo.session")).toContain("k-xyz");
     expect(storages[other].getItem("wo.session")).toBeNull();
 
-    const call = stub.calls.find((c) => c.path === "/api/v1/projects")!;
-    expect(call.search).toBe("?limit=1");
+    const call = stub.calls.find((c) => c.path === "/api/v1/access")!;
     expect(call.headers.get("Authorization")).toBe("Bearer k-xyz");
   });
 
   it("shows the 401 message, keeps the session empty and focuses the key", async () => {
     stubFetch({
       ...health,
-      "GET /api/v1/projects": { status: 401, problem: problemBody(401, "Invalid key") },
+      "GET /api/v1/access": { status: 401, problem: problemBody(401, "Invalid key") },
     });
     const user = userEvent.setup();
     renderWithProviders(<ConnectPage />);
@@ -109,7 +108,7 @@ describe("ConnectPage", () => {
   });
 
   it("shows the CORS message with the origin on a network error", async () => {
-    stubFetch({ ...health, "GET /api/v1/projects": { networkError: true } });
+    stubFetch({ ...health, "GET /api/v1/access": { networkError: true } });
     const user = userEvent.setup();
     renderWithProviders(<ConnectPage />);
     await fillKey(user);
@@ -122,7 +121,7 @@ describe("ConnectPage", () => {
   it("shows detail and request id for other errors", async () => {
     stubFetch({
       ...health,
-      "GET /api/v1/projects": {
+      "GET /api/v1/access": {
         status: 500,
         problem: problemBody(500, "Database exploded"),
         headers: { "X-Request-ID": "req-77" },
@@ -140,7 +139,7 @@ describe("ConnectPage", () => {
   it("clears the error when a field is edited", async () => {
     stubFetch({
       ...health,
-      "GET /api/v1/projects": { status: 401, problem: problemBody(401, "Invalid key") },
+      "GET /api/v1/access": { status: 401, problem: problemBody(401, "Invalid key") },
     });
     const user = userEvent.setup();
     renderWithProviders(<ConnectPage />);
@@ -154,18 +153,18 @@ describe("ConnectPage", () => {
   it("sends a single request on a double submit", async () => {
     const stub = stubFetch({
       ...health,
-      "GET /api/v1/projects": { json: { items: [], next_cursor: null }, delayMs: 50 },
+      "GET /api/v1/access": { json: { access: "admin" }, delayMs: 50 },
     });
     const user = userEvent.setup();
     renderWithProviders(<ConnectPage />);
     await user.type(screen.getByLabelText("Admin API key"), "k{Enter}{Enter}");
     await waitFor(() => expect(getSession()).not.toBeNull());
-    expect(stub.calls.filter((c) => c.path === "/api/v1/projects")).toHaveLength(1);
+    expect(stub.calls.filter((c) => c.path === "/api/v1/access")).toHaveLength(1);
   });
 
   it("shows the rejection banner on arrival after a 401 elsewhere", () => {
     stubFetch(health);
-    saveSession({ baseUrl: "http://localhost:8000", apiKey: "old" }, false);
+    saveSession({ baseUrl: "http://localhost:8000", apiKey: "old", access: "admin" }, false);
     clearSession("rejected");
     renderWithProviders(<ConnectPage />);
     expect(screen.getByText(/Session key rejected/)).toBeInTheDocument();
@@ -173,9 +172,31 @@ describe("ConnectPage", () => {
 
   it("does not show the rejection banner after a plain disconnect", () => {
     stubFetch(health);
-    saveSession({ baseUrl: "http://localhost:8000", apiKey: "old" }, false);
+    saveSession({ baseUrl: "http://localhost:8000", apiKey: "old", access: "admin" }, false);
     clearSession("disconnected");
     renderWithProviders(<ConnectPage />);
     expect(screen.queryByText(/Session key rejected/)).not.toBeInTheDocument();
+  });
+
+  it("saves a read-only key as read_only", async () => {
+    stubFetch({ ...health, "GET /api/v1/access": { json: { access: "read_only" } } });
+    const user = userEvent.setup();
+    renderWithProviders(<ConnectPage />);
+    await fillKey(user);
+    await user.click(screen.getByRole("button", { name: "Connect" }));
+    await waitFor(() => expect(getSession()?.access).toBe("read_only"));
+  });
+
+  it("shows the 404 of a backend without /access", async () => {
+    stubFetch({
+      ...health,
+      "GET /api/v1/access": { status: 404, problem: problemBody(404, "Not Found") },
+    });
+    const user = userEvent.setup();
+    renderWithProviders(<ConnectPage />);
+    await fillKey(user);
+    await user.click(screen.getByRole("button", { name: "Connect" }));
+    expect(await screen.findByText("Not Found")).toBeInTheDocument();
+    expect(getSession()).toBeNull();
   });
 });

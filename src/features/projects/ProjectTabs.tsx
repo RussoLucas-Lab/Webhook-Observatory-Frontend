@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { NewDestinationDialog } from "@/features/destinations/NewDestinationDialog";
 import { NewEndpoint } from "@/features/endpoints/NewEndpoint";
+import { WriteButton } from "@/features/session/write-access";
 import { DestinationsTab } from "./DestinationsTab";
 import { EndpointsTab } from "./EndpointsTab";
 import { ProjectEventsTab } from "./ProjectEventsTab";
@@ -64,24 +65,24 @@ export function ProjectTabs({ projectId }: { projectId: string }) {
           </TabsTrigger>
         </TabsList>
         {tab === "endpoints" ? (
-          <Button
+          <WriteButton
             size="sm"
             className="mb-1"
             onClick={(event) => create("endpoint", event.currentTarget)}
           >
             <Plus aria-hidden="true" />
             New endpoint
-          </Button>
+          </WriteButton>
         ) : null}
         {tab === "destinations" ? (
-          <Button
+          <WriteButton
             size="sm"
             className="mb-1"
             onClick={(event) => create("destination", event.currentTarget)}
           >
             <Plus aria-hidden="true" />
             New destination
-          </Button>
+          </WriteButton>
         ) : null}
         {tab === "events" ? (
           <Button asChild variant="outline" size="sm" className="mb-1">

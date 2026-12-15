@@ -65,7 +65,17 @@
             }
           },
           "401": {
-            "description": "Missing or invalid admin API key.",
+            "description": "Missing or invalid API key.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "This API key is read-only.",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -194,6 +204,62 @@
         }
       }
     },
+    "/api/v1/access": {
+      "get": {
+        "tags": [
+          "access"
+        ],
+        "summary": "What this API key allows",
+        "operationId": "read_access_api_v1_access_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccessRead"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid API key.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The request failed validation.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetail"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "An unexpected error occurred.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "AdminApiKey": []
+          }
+        ]
+      }
+    },
     "/api/v1/projects": {
       "post": {
         "tags": [
@@ -228,7 +294,27 @@
             }
           },
           "401": {
-            "description": "Missing or invalid admin API key.",
+            "description": "Missing or invalid API key.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "This API key is read-only.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Body over the size limit.",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -312,7 +398,7 @@
             }
           },
           "401": {
-            "description": "Missing or invalid admin API key.",
+            "description": "Missing or invalid API key.",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -380,7 +466,7 @@
             }
           },
           "401": {
-            "description": "Missing or invalid admin API key.",
+            "description": "Missing or invalid API key.",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -466,7 +552,17 @@
             }
           },
           "401": {
-            "description": "Missing or invalid admin API key.",
+            "description": "Missing or invalid API key.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "This API key is read-only.",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -477,6 +573,16 @@
           },
           "404": {
             "description": "Project not found.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Body over the size limit.",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -554,7 +660,17 @@
             }
           },
           "401": {
-            "description": "Missing or invalid admin API key.",
+            "description": "Missing or invalid API key.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "This API key is read-only.",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -565,6 +681,16 @@
           },
           "404": {
             "description": "Project not found.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Body over the size limit.",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -658,7 +784,7 @@
             }
           },
           "401": {
-            "description": "Missing or invalid admin API key.",
+            "description": "Missing or invalid API key.",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -736,7 +862,7 @@
             }
           },
           "401": {
-            "description": "Missing or invalid admin API key.",
+            "description": "Missing or invalid API key.",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -822,7 +948,17 @@
             }
           },
           "401": {
-            "description": "Missing or invalid admin API key.",
+            "description": "Missing or invalid API key.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "This API key is read-only.",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -843,6 +979,16 @@
           },
           "409": {
             "description": "Endpoint is revoked and cannot be changed.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Body over the size limit.",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -910,7 +1056,17 @@
             }
           },
           "401": {
-            "description": "Missing or invalid admin API key.",
+            "description": "Missing or invalid API key.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "This API key is read-only.",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -1108,7 +1264,7 @@
             }
           },
           "401": {
-            "description": "Missing or invalid admin API key.",
+            "description": "Missing or invalid API key.",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -1176,7 +1332,7 @@
             }
           },
           "401": {
-            "description": "Missing or invalid admin API key.",
+            "description": "Missing or invalid API key.",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -1265,7 +1421,17 @@
             }
           },
           "401": {
-            "description": "Missing or invalid admin API key.",
+            "description": "Missing or invalid API key.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "This API key is read-only.",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -1286,6 +1452,16 @@
           },
           "409": {
             "description": "Destination is disabled and cannot receive new deliveries.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Body over the size limit.",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -1355,7 +1531,7 @@
             }
           },
           "401": {
-            "description": "Missing or invalid admin API key.",
+            "description": "Missing or invalid API key.",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -1443,7 +1619,17 @@
             }
           },
           "401": {
-            "description": "Missing or invalid admin API key.",
+            "description": "Missing or invalid API key.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "This API key is read-only.",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -1454,6 +1640,16 @@
           },
           "404": {
             "description": "Project not found.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Body over the size limit.",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -1547,7 +1743,7 @@
             }
           },
           "401": {
-            "description": "Missing or invalid admin API key.",
+            "description": "Missing or invalid API key.",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -1625,7 +1821,7 @@
             }
           },
           "401": {
-            "description": "Missing or invalid admin API key.",
+            "description": "Missing or invalid API key.",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -1711,7 +1907,17 @@
             }
           },
           "401": {
-            "description": "Missing or invalid admin API key.",
+            "description": "Missing or invalid API key.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "This API key is read-only.",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -1722,6 +1928,16 @@
           },
           "404": {
             "description": "Destination not found.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Body over the size limit.",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -1817,7 +2033,7 @@
             }
           },
           "401": {
-            "description": "Missing or invalid admin API key.",
+            "description": "Missing or invalid API key.",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -1898,7 +2114,17 @@
             "description": "Successful Response"
           },
           "401": {
-            "description": "Missing or invalid admin API key.",
+            "description": "Missing or invalid API key.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "This API key is read-only.",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -1987,7 +2213,17 @@
             "description": "Successful Response"
           },
           "401": {
-            "description": "Missing or invalid admin API key.",
+            "description": "Missing or invalid API key.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "This API key is read-only.",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -2143,7 +2379,7 @@
             }
           },
           "401": {
-            "description": "Missing or invalid admin API key.",
+            "description": "Missing or invalid API key.",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -2211,7 +2447,7 @@
             }
           },
           "401": {
-            "description": "Missing or invalid admin API key.",
+            "description": "Missing or invalid API key.",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -2289,7 +2525,7 @@
             }
           },
           "401": {
-            "description": "Missing or invalid admin API key.",
+            "description": "Missing or invalid API key.",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -2368,7 +2604,17 @@
             }
           },
           "401": {
-            "description": "Missing or invalid admin API key.",
+            "description": "Missing or invalid API key.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "This API key is read-only.",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -2515,7 +2761,7 @@
             }
           },
           "401": {
-            "description": "Missing or invalid admin API key.",
+            "description": "Missing or invalid API key.",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -2656,7 +2902,7 @@
             }
           },
           "401": {
-            "description": "Missing or invalid admin API key.",
+            "description": "Missing or invalid API key.",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -2691,6 +2937,26 @@
   },
   "components": {
     "schemas": {
+      "Access": {
+        "type": "string",
+        "enum": [
+          "admin",
+          "read_only"
+        ],
+        "title": "Access"
+      },
+      "AccessRead": {
+        "properties": {
+          "access": {
+            "$ref": "#/components/schemas/Access"
+          }
+        },
+        "type": "object",
+        "required": [
+          "access"
+        ],
+        "title": "AccessRead"
+      },
       "AttemptList": {
         "properties": {
           "items": {

@@ -8,7 +8,7 @@ import { ConfirmDialog } from "@/components/common/ConfirmDialog";
 import { SubmitFailureBanner } from "@/components/common/FormErrors";
 import { StatusBadge } from "@/components/common/StatusBadge";
 import { Label } from "@/components/ui/label";
-import { Switch } from "@/components/ui/switch";
+import { WriteSwitch } from "@/features/session/write-access";
 import type { DestinationWriter } from "./use-destination-writer";
 
 interface DestinationHeaderProps {
@@ -50,7 +50,7 @@ export function DestinationHeader({ destination, writer }: DestinationHeaderProp
         <h1 className="min-w-0 text-title font-semibold break-words">{destination.name}</h1>
         <StatusBadge kind="destination" value={destination.status} />
         <div className="ml-auto flex items-center gap-2">
-          <Switch
+          <WriteSwitch
             ref={toggle}
             id="destination-enabled"
             // Changes when the API answers, not before.

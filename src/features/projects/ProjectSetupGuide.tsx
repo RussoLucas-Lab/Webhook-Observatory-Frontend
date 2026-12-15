@@ -1,5 +1,6 @@
 import { Link } from "react-router";
 import { Button } from "@/components/ui/button";
+import { WriteButton } from "@/features/session/write-access";
 import { SetupGuide } from "./SetupGuide";
 import type { SetupProgress } from "./use-setup-progress";
 
@@ -19,14 +20,14 @@ export function ProjectSetupGuide({ progress, onCreate }: ProjectSetupGuideProps
       steps={steps}
       actions={{
         endpoint: (
-          <Button size="sm" onClick={(event) => onCreate("endpoint", event.currentTarget)}>
+          <WriteButton size="sm" onClick={(event) => onCreate("endpoint", event.currentTarget)}>
             Create endpoint
-          </Button>
+          </WriteButton>
         ),
         destination: (
-          <Button size="sm" onClick={(event) => onCreate("destination", event.currentTarget)}>
+          <WriteButton size="sm" onClick={(event) => onCreate("destination", event.currentTarget)}>
             Create destination
-          </Button>
+          </WriteButton>
         ),
         link: linkTarget ? (
           <Button asChild size="sm">

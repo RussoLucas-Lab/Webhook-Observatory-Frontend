@@ -54,6 +54,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/access": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What this API key allows */
+        get: operations["read_access_api_v1_access_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/projects": {
         parameters: {
             query?: never;
@@ -403,6 +420,15 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /**
+         * Access
+         * @enum {string}
+         */
+        Access: "admin" | "read_only";
+        /** AccessRead */
+        AccessRead: {
+            access: components["schemas"]["Access"];
+        };
         /**
          * AttemptList
          * @description Not paginated: a delivery has at most `max_attempts` (10) attempts.
@@ -1158,8 +1184,17 @@ export interface operations {
                     "text/plain": string;
                 };
             };
-            /** @description Missing or invalid admin API key. */
+            /** @description Missing or invalid API key. */
             401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description This API key is read-only. */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -1258,6 +1293,53 @@ export interface operations {
             };
         };
     };
+    read_access_api_v1_access_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AccessRead"];
+                };
+            };
+            /** @description Missing or invalid API key. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description The request failed validation. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ValidationProblemDetail"];
+                };
+            };
+            /** @description An unexpected error occurred. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
     list_projects_api_v1_projects_get: {
         parameters: {
             query?: {
@@ -1279,7 +1361,7 @@ export interface operations {
                     "application/json": components["schemas"]["Page_ProjectRead_"];
                 };
             };
-            /** @description Missing or invalid admin API key. */
+            /** @description Missing or invalid API key. */
             401: {
                 headers: {
                     [name: string]: unknown;
@@ -1330,8 +1412,26 @@ export interface operations {
                     "application/json": components["schemas"]["ProjectRead"];
                 };
             };
-            /** @description Missing or invalid admin API key. */
+            /** @description Missing or invalid API key. */
             401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description This API key is read-only. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Body over the size limit. */
+            413: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -1379,7 +1479,7 @@ export interface operations {
                     "application/json": components["schemas"]["ProjectRead"];
                 };
             };
-            /** @description Missing or invalid admin API key. */
+            /** @description Missing or invalid API key. */
             401: {
                 headers: {
                     [name: string]: unknown;
@@ -1441,8 +1541,17 @@ export interface operations {
                     "application/json": components["schemas"]["ProjectRead"];
                 };
             };
-            /** @description Missing or invalid admin API key. */
+            /** @description Missing or invalid API key. */
             401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description This API key is read-only. */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -1452,6 +1561,15 @@ export interface operations {
             };
             /** @description Project not found. */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Body over the size limit. */
+            413: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -1502,7 +1620,7 @@ export interface operations {
                     "application/json": components["schemas"]["Page_EndpointRead_"];
                 };
             };
-            /** @description Missing or invalid admin API key. */
+            /** @description Missing or invalid API key. */
             401: {
                 headers: {
                     [name: string]: unknown;
@@ -1564,8 +1682,17 @@ export interface operations {
                     "application/json": components["schemas"]["EndpointCreated"];
                 };
             };
-            /** @description Missing or invalid admin API key. */
+            /** @description Missing or invalid API key. */
             401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description This API key is read-only. */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -1575,6 +1702,15 @@ export interface operations {
             };
             /** @description Project not found. */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Body over the size limit. */
+            413: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -1622,7 +1758,7 @@ export interface operations {
                     "application/json": components["schemas"]["EndpointRead"];
                 };
             };
-            /** @description Missing or invalid admin API key. */
+            /** @description Missing or invalid API key. */
             401: {
                 headers: {
                     [name: string]: unknown;
@@ -1684,8 +1820,17 @@ export interface operations {
                     "application/json": components["schemas"]["EndpointRead"];
                 };
             };
-            /** @description Missing or invalid admin API key. */
+            /** @description Missing or invalid API key. */
             401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description This API key is read-only. */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -1704,6 +1849,15 @@ export interface operations {
             };
             /** @description Endpoint is revoked and cannot be changed. */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Body over the size limit. */
+            413: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -1751,8 +1905,17 @@ export interface operations {
                     "application/json": components["schemas"]["EndpointRead"];
                 };
             };
-            /** @description Missing or invalid admin API key. */
+            /** @description Missing or invalid API key. */
             401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description This API key is read-only. */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -1816,7 +1979,7 @@ export interface operations {
                     "application/json": components["schemas"]["Page_EventSummary_"];
                 };
             };
-            /** @description Missing or invalid admin API key. */
+            /** @description Missing or invalid API key. */
             401: {
                 headers: {
                     [name: string]: unknown;
@@ -1865,7 +2028,7 @@ export interface operations {
                     "application/json": components["schemas"]["EventDetail"];
                 };
             };
-            /** @description Missing or invalid admin API key. */
+            /** @description Missing or invalid API key. */
             401: {
                 headers: {
                     [name: string]: unknown;
@@ -1927,8 +2090,17 @@ export interface operations {
                     "application/json": components["schemas"]["DeliveryRead"];
                 };
             };
-            /** @description Missing or invalid admin API key. */
+            /** @description Missing or invalid API key. */
             401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description This API key is read-only. */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -1947,6 +2119,15 @@ export interface operations {
             };
             /** @description Destination is disabled and cannot receive new deliveries. */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Body over the size limit. */
+            413: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -1994,7 +2175,7 @@ export interface operations {
                     "*/*": string;
                 };
             };
-            /** @description Missing or invalid admin API key. */
+            /** @description Missing or invalid API key. */
             401: {
                 headers: {
                     [name: string]: unknown;
@@ -2055,7 +2236,7 @@ export interface operations {
                     "application/json": components["schemas"]["Page_DestinationRead_"];
                 };
             };
-            /** @description Missing or invalid admin API key. */
+            /** @description Missing or invalid API key. */
             401: {
                 headers: {
                     [name: string]: unknown;
@@ -2117,8 +2298,17 @@ export interface operations {
                     "application/json": components["schemas"]["DestinationRead"];
                 };
             };
-            /** @description Missing or invalid admin API key. */
+            /** @description Missing or invalid API key. */
             401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description This API key is read-only. */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -2128,6 +2318,15 @@ export interface operations {
             };
             /** @description Project not found. */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Body over the size limit. */
+            413: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -2175,7 +2374,7 @@ export interface operations {
                     "application/json": components["schemas"]["DestinationRead"];
                 };
             };
-            /** @description Missing or invalid admin API key. */
+            /** @description Missing or invalid API key. */
             401: {
                 headers: {
                     [name: string]: unknown;
@@ -2237,8 +2436,17 @@ export interface operations {
                     "application/json": components["schemas"]["DestinationRead"];
                 };
             };
-            /** @description Missing or invalid admin API key. */
+            /** @description Missing or invalid API key. */
             401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description This API key is read-only. */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -2248,6 +2456,15 @@ export interface operations {
             };
             /** @description Destination not found. */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Body over the size limit. */
+            413: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -2298,7 +2515,7 @@ export interface operations {
                     "application/json": components["schemas"]["Page_DestinationRead_"];
                 };
             };
-            /** @description Missing or invalid admin API key. */
+            /** @description Missing or invalid API key. */
             401: {
                 headers: {
                     [name: string]: unknown;
@@ -2355,8 +2572,17 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Missing or invalid admin API key. */
+            /** @description Missing or invalid API key. */
             401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description This API key is read-only. */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -2421,8 +2647,17 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Missing or invalid admin API key. */
+            /** @description Missing or invalid API key. */
             401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description This API key is read-only. */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -2492,7 +2727,7 @@ export interface operations {
                     "application/json": components["schemas"]["Page_DeliveryRead_"];
                 };
             };
-            /** @description Missing or invalid admin API key. */
+            /** @description Missing or invalid API key. */
             401: {
                 headers: {
                     [name: string]: unknown;
@@ -2541,7 +2776,7 @@ export interface operations {
                     "application/json": components["schemas"]["DeliveryRead"];
                 };
             };
-            /** @description Missing or invalid admin API key. */
+            /** @description Missing or invalid API key. */
             401: {
                 headers: {
                     [name: string]: unknown;
@@ -2599,7 +2834,7 @@ export interface operations {
                     "application/json": components["schemas"]["AttemptList"];
                 };
             };
-            /** @description Missing or invalid admin API key. */
+            /** @description Missing or invalid API key. */
             401: {
                 headers: {
                     [name: string]: unknown;
@@ -2657,8 +2892,17 @@ export interface operations {
                     "application/json": components["schemas"]["DeliveryRead"];
                 };
             };
-            /** @description Missing or invalid admin API key. */
+            /** @description Missing or invalid API key. */
             401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description This API key is read-only. */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -2727,7 +2971,7 @@ export interface operations {
                     "application/json": components["schemas"]["StatsOverview"];
                 };
             };
-            /** @description Missing or invalid admin API key. */
+            /** @description Missing or invalid API key. */
             401: {
                 headers: {
                     [name: string]: unknown;
@@ -2780,7 +3024,7 @@ export interface operations {
                     "application/json": components["schemas"]["StatsTimeseries"];
                 };
             };
-            /** @description Missing or invalid admin API key. */
+            /** @description Missing or invalid API key. */
             401: {
                 headers: {
                     [name: string]: unknown;
