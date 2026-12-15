@@ -82,7 +82,7 @@ Then open `http://localhost:8080`.
 ## API types
 
 `openapi.json` and `src/api/schema.ts` are generated and must not be edited by hand. They match backend commit
-`b21b7cd`. To regenerate them, start the backend and run `npm run gen:api`.
+`4afcf77`. To regenerate them, start the backend and run `npm run gen:api`.
 
 `npm run check:api` needs no backend: it checks that `src/api/schema.ts` is what the committed `openapi.json`
 generates, so it finds a hand-edited file or a half-committed regeneration. It can't tell that the backend changed:
