@@ -1,7 +1,7 @@
 import type { Ref } from "react";
 import type { FieldErrors, UseFormRegister } from "react-hook-form";
 import { FormField } from "@/components/common/FormField";
-import { Button } from "@/components/ui/button";
+import { WriteButton } from "@/features/session/write-access";
 import type { DestinationValues } from "./destination-form";
 
 interface AuthHeaderFieldsProps {
@@ -61,7 +61,7 @@ export function AuthHeaderFields({
         />
       </div>
       {onRemove ? (
-        <Button
+        <WriteButton
           ref={removeRef}
           type="button"
           variant="ghost"
@@ -73,7 +73,7 @@ export function AuthHeaderFields({
           }}
         >
           Remove auth header
-        </Button>
+        </WriteButton>
       ) : null}
     </div>
   );

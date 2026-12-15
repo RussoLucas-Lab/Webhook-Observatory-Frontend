@@ -2,7 +2,7 @@ import type { Ref } from "react";
 import type { components } from "@/api/schema";
 import { Banner } from "@/components/common/Banner";
 import { Countdown } from "@/components/common/Countdown";
-import { Button } from "@/components/ui/button";
+import { WriteButton } from "@/features/session/write-access";
 import { deadLetterReasonText, type DeliveryNotice } from "./delivery-text";
 
 interface DeliveryBannerProps {
@@ -27,9 +27,9 @@ export function DeliveryBanner({ delivery, notice, onCancel, cancelRef }: Delive
   }
 
   const cancel = (
-    <Button ref={cancelRef} variant="outline" size="sm" onClick={onCancel}>
+    <WriteButton ref={cancelRef} variant="outline" size="sm" onClick={onCancel}>
       Cancel
-    </Button>
+    </WriteButton>
   );
 
   if (notice === "paused") {

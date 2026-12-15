@@ -7,6 +7,8 @@ import { useLinkedDestinations } from "@/api/hooks/use-event-detail";
 import { ErrorState } from "@/components/common/ErrorState";
 import { SkeletonLines } from "@/components/common/Skeletons";
 import { StatusBadge } from "@/components/common/StatusBadge";
+import { useReadOnly } from "@/features/session/session-store";
+import { WriteButton } from "@/features/session/write-access";
 import { DestinationCombobox } from "./DestinationCombobox";
 import { EndpointCard } from "./EndpointCard";
 
@@ -19,6 +21,7 @@ export function LinkedDestinations({ endpoint }: { endpoint: Endpoint }) {
   const inFlight = useRef(new Set<string>());
   const [busy, setBusy] = useState<ReadonlySet<string>>(new Set<string>());
   const revoked = endpoint.status === "revoked";
+  const readOnly = useReadOnly();
 
   /** `false` when that destination already has a request running. */
   async function send(id: string, request: (id: string) => Promise<unknown>) {
@@ -80,7 +83,16 @@ export function LinkedDestinations({ endpoint }: { endpoint: Endpoint }) {
                   {destination.status === "disabled" ? (
                     <StatusBadge kind="destination" value={destination.status} />
                   ) : null}
-                  {revoked ? null : (
+                  {revoked ? null : readOnly ? (
+                    <WriteButton
+                      variant="ghost"
+                      size="icon-xs"
+                      aria-label={`Unlink ${destination.name}`}
+                      className="rounded-full text-fg-muted"
+                    >
+                      <X aria-hidden="true" className="size-3" />
+                    </WriteButton>
+                  ) : (
                     <button
                       type="button"
                       aria-label={`Unlink ${destination.name}`}

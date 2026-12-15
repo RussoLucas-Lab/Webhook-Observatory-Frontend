@@ -4,7 +4,7 @@ import type { components } from "@/api/schema";
 import { IdChip } from "@/components/common/IdChip";
 import { RecoveredMarker } from "@/components/common/RecoveredMarker";
 import { StatusBadge } from "@/components/common/StatusBadge";
-import { Button } from "@/components/ui/button";
+import { WriteButton } from "@/features/session/write-access";
 
 interface EventHeaderProps {
   event: components["schemas"]["EventDetail"];
@@ -21,10 +21,10 @@ export function EventHeader({ event, onReplay, replayRef }: EventHeaderProps) {
       <IdChip id={event.id} className="text-title" />
       <StatusBadge kind="event" value={summary.overall_status} />
       <RecoveredMarker summary={summary} />
-      <Button ref={replayRef} size="sm" className="ml-auto" onClick={onReplay}>
+      <WriteButton ref={replayRef} size="sm" className="ml-auto" onClick={onReplay}>
         <RotateCw aria-hidden="true" />
         Replay
-      </Button>
+      </WriteButton>
     </header>
   );
 }

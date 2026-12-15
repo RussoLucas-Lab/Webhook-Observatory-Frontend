@@ -7,6 +7,8 @@ import { StatusBadge } from "@/components/common/StatusBadge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { useReadOnly } from "@/features/session/session-store";
+import { WriteButton } from "@/features/session/write-access";
 import { cn } from "@/lib/utils";
 
 interface ListProps {
@@ -137,20 +139,24 @@ export function DestinationCombobox({
   ...props
 }: ListProps & { ref?: Ref<HTMLButtonElement> }) {
   const [open, setOpen] = useState(false);
+  const readOnly = useReadOnly();
+  const trigger = (
+    <WriteButton
+      ref={ref}
+      variant="outline"
+      size="sm"
+      className="rounded-full border-dashed text-fg-muted"
+    >
+      <Plus aria-hidden="true" />
+      Link destination
+      <ChevronDown aria-hidden="true" />
+    </WriteButton>
+  );
+  // No popover: nothing could be chosen in it.
+  if (readOnly) return trigger;
   return (
     <Popover open={open} onOpenChange={setOpen}>
-      <PopoverTrigger asChild>
-        <Button
-          ref={ref}
-          variant="outline"
-          size="sm"
-          className="rounded-full border-dashed text-fg-muted"
-        >
-          <Plus aria-hidden="true" />
-          Link destination
-          <ChevronDown aria-hidden="true" />
-        </Button>
-      </PopoverTrigger>
+      <PopoverTrigger asChild>{trigger}</PopoverTrigger>
       <PopoverContent align="start" aria-label="Link destination" className="gap-2 p-2">
         <Options
           {...props}

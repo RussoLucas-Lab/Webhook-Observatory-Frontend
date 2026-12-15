@@ -7,7 +7,6 @@ import { ErrorCodeChip } from "@/components/common/ErrorCodeChip";
 import { ReplayTag } from "@/components/common/ReplayTag";
 import { StatusBadge } from "@/components/common/StatusBadge";
 import { Timestamp } from "@/components/common/Timestamp";
-import { Button } from "@/components/ui/button";
 import {
   Table,
   TableBody,
@@ -16,6 +15,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { WriteButton } from "@/features/session/write-access";
 import { EMPTY_VALUE, shortId } from "@/lib/format";
 import { canCancel, deliveryDisplayStatus, getStatusMeta } from "@/lib/status";
 import { cn } from "@/lib/utils";
@@ -145,7 +145,7 @@ export function DeliveriesTable({
               <TableCell className={cn(CELL, "text-right")}>
                 <span className={cn(ABOVE, "inline-flex justify-end gap-1.5")}>
                   {canCancel(delivery.status) ? (
-                    <Button
+                    <WriteButton
                       variant="ghost"
                       size="xs"
                       aria-label={`Cancel delivery to ${name}`}
@@ -153,9 +153,9 @@ export function DeliveriesTable({
                     >
                       <Ban aria-hidden="true" />
                       Cancel
-                    </Button>
+                    </WriteButton>
                   ) : null}
-                  <Button
+                  <WriteButton
                     variant="outline"
                     size="xs"
                     data-replay={delivery.id}
@@ -171,7 +171,7 @@ export function DeliveriesTable({
                       className={cn(busy && "motion-safe:animate-spin")}
                     />
                     Replay
-                  </Button>
+                  </WriteButton>
                 </span>
               </TableCell>
             </TableRow>

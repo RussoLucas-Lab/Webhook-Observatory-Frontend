@@ -8,6 +8,7 @@ import type { components } from "@/api/schema";
 import { readSubmitError, type SubmitFailure } from "@/api/submit-error";
 import { SubmitFailureBanner } from "@/components/common/FormErrors";
 import { Button } from "@/components/ui/button";
+import { WriteButton } from "@/features/session/write-access";
 import { ProjectFields } from "./ProjectFields";
 import {
   PROJECT_FIELDS,
@@ -130,10 +131,10 @@ export function ProjectHeader({
     <div className="flex flex-col gap-1">
       <div className="flex items-start gap-2">
         <h1 className="min-w-0 text-title font-semibold break-words">{project.name}</h1>
-        <Button ref={editButton} variant="ghost" size="sm" onClick={() => setBase(project)}>
+        <WriteButton ref={editButton} variant="ghost" size="sm" onClick={() => setBase(project)}>
           <Pencil aria-hidden="true" />
           Edit
-        </Button>
+        </WriteButton>
       </div>
       {project.description ? (
         <p className="max-h-32 max-w-3xl overflow-y-auto break-words whitespace-pre-wrap text-fg-muted">

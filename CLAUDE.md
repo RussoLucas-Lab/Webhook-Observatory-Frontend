@@ -83,7 +83,8 @@ docs/
   - Branch on `status`, never on message text. There are no custom error codes.
   - A 422 `detail` is not always generic: show it when there's no field to attach it to.
 - **Auth:** every `/api/v1/**` call sends `Authorization: Bearer <key>`.
-  - Validate a key with `GET /api/v1/projects?limit=1`.
+  - Validate a key with `GET /api/v1/access`; it says `admin` or `read_only`, and the session keeps it.
+  - Anything that writes, or opens something that writes, uses `WriteButton` / `WriteSwitch` (`features/session/write-access.tsx`), so a read-only session disables it.
   - Any 401 → clear the key and go to Connect.
   - `/health` is public.
 - **Request ID:** read `X-Request-ID` from every response; show it (copyable) in error toasts.

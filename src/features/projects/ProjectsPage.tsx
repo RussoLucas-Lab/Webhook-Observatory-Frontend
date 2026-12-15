@@ -2,7 +2,7 @@ import { useRef, useState, type MouseEvent } from "react";
 import { Plus } from "lucide-react";
 import { useProjectsInfinite } from "@/api/hooks/use-projects";
 import { EmptyState } from "@/components/common/EmptyState";
-import { Button } from "@/components/ui/button";
+import { WriteButton } from "@/features/session/write-access";
 import { NewProjectDialog } from "./NewProjectDialog";
 import { PaginatedCard } from "./PaginatedCard";
 import { ProjectsTable } from "./ProjectsTable";
@@ -30,10 +30,10 @@ export default function ProjectsPage() {
     <div className="flex max-w-5xl flex-col gap-3 px-5 py-4">
       <div className="flex items-center justify-between gap-2.5">
         <h1 className="text-title font-semibold">Projects</h1>
-        <Button size="sm" onClick={openDialog}>
+        <WriteButton size="sm" onClick={openDialog}>
           <Plus aria-hidden="true" />
           New project
-        </Button>
+        </WriteButton>
       </div>
       <PaginatedCard
         list={list}
@@ -48,9 +48,9 @@ export default function ProjectsPage() {
                 steps={FIRST_RUN}
                 actions={{
                   project: (
-                    <Button size="sm" onClick={openDialog}>
+                    <WriteButton size="sm" onClick={openDialog}>
                       Create project
-                    </Button>
+                    </WriteButton>
                   ),
                 }}
               />
