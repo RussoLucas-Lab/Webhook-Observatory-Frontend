@@ -5,7 +5,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
 
-interface EndpointFieldProps extends ComponentProps<"input"> {
+interface FormFieldProps extends ComponentProps<"input"> {
   id: string;
   label: string;
   help: string;
@@ -14,16 +14,17 @@ interface EndpointFieldProps extends ComponentProps<"input"> {
   secret?: boolean;
 }
 
-/** A labelled input of an endpoint, with its help and its error linked to it. */
-export function EndpointField({
+/** A labelled input, with its help and its error linked to it. */
+export function FormField({
   id,
   label,
   help,
   error,
   secret = false,
+  autoComplete = "off",
   className,
   ...input
-}: EndpointFieldProps) {
+}: FormFieldProps) {
   const [revealed, setRevealed] = useState(false);
   const helpId = `${id}-help`;
   const errorId = `${id}-error`;
@@ -37,7 +38,7 @@ export function EndpointField({
           {...input}
           id={id}
           type={secret && !revealed ? "password" : "text"}
-          autoComplete="off"
+          autoComplete={autoComplete}
           spellCheck={false}
           aria-invalid={error ? true : undefined}
           aria-describedby={error ? `${errorId} ${helpId}` : helpId}

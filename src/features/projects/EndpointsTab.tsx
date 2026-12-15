@@ -13,6 +13,7 @@ import {
 import { EMPTY_VALUE } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { PaginatedCard } from "./PaginatedCard";
+import type { OnCreate } from "./ProjectSetupGuide";
 import { ResourceEmpty } from "./ResourceEmpty";
 import { RowLink } from "@/components/common/RowLink";
 import { CELL, HEAD, HEAD_ROW, MONO, ROW } from "@/components/common/table-classes";
@@ -59,23 +60,17 @@ function EndpointsTable({ endpoints }: { endpoints: components["schemas"]["Endpo
 
 interface EndpointsTabProps {
   projectId: string;
-  onCreateEndpoint: (opener: HTMLElement) => void;
+  onCreate: OnCreate;
 }
 
-export function EndpointsTab({ projectId, onCreateEndpoint }: EndpointsTabProps) {
+export function EndpointsTab({ projectId, onCreate }: EndpointsTabProps) {
   const list = useProjectEndpointsInfinite(projectId);
   return (
     <PaginatedCard
       list={list}
       errorTitle="Could not load endpoints"
       columns={COLUMNS.length}
-      empty={
-        <ResourceEmpty
-          projectId={projectId}
-          title="No endpoints yet"
-          onCreateEndpoint={onCreateEndpoint}
-        />
-      }
+      empty={<ResourceEmpty projectId={projectId} title="No endpoints yet" onCreate={onCreate} />}
     >
       {(endpoints) => <EndpointsTable endpoints={endpoints} />}
     </PaginatedCard>

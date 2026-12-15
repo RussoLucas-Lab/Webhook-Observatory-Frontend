@@ -3,27 +3,29 @@ import { Button } from "@/components/ui/button";
 import { SetupGuide } from "./SetupGuide";
 import type { SetupProgress } from "./use-setup-progress";
 
+/** Opens the form of a new resource; the opener gets the focus back. */
+export type OnCreate = (resource: "endpoint" | "destination", opener: HTMLElement) => void;
+
 interface ProjectSetupGuideProps {
-  projectId: string;
   progress: SetupProgress;
-  onCreateEndpoint: (opener: HTMLElement) => void;
+  onCreate: OnCreate;
 }
 
-/** The setup guide of an existing project, with the actions the app has for its steps. */
-export function ProjectSetupGuide({
-  projectId,
-  progress,
-  onCreateEndpoint,
-}: ProjectSetupGuideProps) {
+/** The setup guide of an existing project, with the actions of its steps. */
+export function ProjectSetupGuide({ progress, onCreate }: ProjectSetupGuideProps) {
   const { steps, linkTarget } = progress;
   return (
     <SetupGuide
       steps={steps}
-      projectId={projectId}
       actions={{
         endpoint: (
-          <Button size="sm" onClick={(event) => onCreateEndpoint(event.currentTarget)}>
+          <Button size="sm" onClick={(event) => onCreate("endpoint", event.currentTarget)}>
             Create endpoint
+          </Button>
+        ),
+        destination: (
+          <Button size="sm" onClick={(event) => onCreate("destination", event.currentTarget)}>
+            Create destination
           </Button>
         ),
         link: linkTarget ? (

@@ -1,13 +1,13 @@
 import { useRef, useState } from "react";
 import { Check } from "lucide-react";
 import { useUpdateEndpoint, type Endpoint } from "@/api/hooks/use-endpoints";
-import type { SubmitFailure } from "@/api/submit-error";
+import { failureOf, UNKNOWN_SAVE, type SubmitFailure } from "@/api/submit-error";
 import { ConfirmDialog } from "@/components/common/ConfirmDialog";
 import { SubmitFailureBanner } from "@/components/common/FormErrors";
 import { Button } from "@/components/ui/button";
 import { EndpointCard } from "./EndpointCard";
 import { HeaderChip } from "./HeaderChip";
-import { closesDialog, failureOf, UNKNOWN_SAVE } from "./settings-failure";
+import { closesDialog } from "./settings-failure";
 import { SignatureDialog } from "./SignatureDialog";
 
 export function SignatureCard({ endpoint }: { endpoint: Endpoint }) {

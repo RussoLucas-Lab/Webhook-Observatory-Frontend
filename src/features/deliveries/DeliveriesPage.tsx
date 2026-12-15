@@ -18,34 +18,17 @@ import { SkeletonTable } from "@/components/common/Skeletons";
 import { Button } from "@/components/ui/button";
 import { useLive } from "@/features/live/live-context";
 import { useHighlight } from "@/features/live/use-highlight";
-import { getStatusMeta } from "@/lib/status";
 import { DeliveriesFilterBar } from "./DeliveriesFilterBar";
 import { DeliveriesTable } from "./DeliveriesTable";
 import { DeliveriesTabs } from "./DeliveriesTabs";
 import { DeliverySheet } from "./detail/DeliverySheet";
+import { emptyCopy } from "./empty-copy";
 import { useDeliverySheet } from "./detail/use-delivery-sheet";
-import { hasActiveFilters, type DeliveriesFilters } from "./filters";
+import { hasActiveFilters } from "./filters";
 import { advanceLiveView, emptyLiveView } from "./live-merge";
 import { RowActionDialogs, type RestoreRowFocus } from "./RowActionDialogs";
 import { useDeliveriesFilters } from "./use-deliveries-filters";
 import { useRowActions } from "./use-row-actions";
-
-function emptyCopy(status: DeliveriesFilters["status"]) {
-  if (!status) {
-    return {
-      title: "No deliveries yet",
-      description:
-        "Deliveries are created when an event reaches an endpoint linked to a destination.",
-    };
-  }
-  if (status === "dead_letter") {
-    return {
-      title: "No dead letters",
-      description: "Deliveries that failed and won't be retried appear here.",
-    };
-  }
-  return { title: `No ${getStatusMeta("delivery", status).label.toLowerCase()} deliveries` };
-}
 
 export default function DeliveriesPage() {
   const queryClient = useQueryClient();

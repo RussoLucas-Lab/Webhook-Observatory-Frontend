@@ -6,9 +6,8 @@ TBD - created by archiving change api-client-and-shell. Update Purpose after arc
 ### Requirement: Route table
 The router SHALL define `/connect` outside the shell and, inside the guarded shell layout: `/` (redirect to
 `/events`), `/events`, `/events/:id`, `/deliveries`, `/deliveries/:id`, `/dashboard`, `/projects`, `/projects/:id`,
-`/endpoints/:id`, `/destinations/:id`, the dev-only `/_foundations`, and a catch-all 404. Screens not built yet SHALL
-render a placeholder inside the shell naming the screen (and the id for detail routes). Route modules SHALL be lazily
-loaded.
+`/endpoints/:id`, `/destinations/:id`, the dev-only `/_foundations`, and a catch-all 404. Every route
+SHALL render its own screen, without placeholders for screens that aren't built. Route modules SHALL be lazily loaded.
 
 #### Scenario: Landing
 - **WHEN** a connected user opens `/`
@@ -17,6 +16,10 @@ loaded.
 #### Scenario: Unknown route
 - **WHEN** a connected user opens `/nope`
 - **THEN** a "Page not found" view renders inside the shell with a link to Events
+
+#### Scenario: Destination route
+- **WHEN** a connected user opens `/destinations/<id of "Billing">`
+- **THEN** the destination's screen is shown, with the heading "Billing"
 
 ### Requirement: Shell layout
 The shell SHALL render a left sidebar and a main column with a top bar and a scrollable content area, using design
@@ -56,6 +59,9 @@ On `/endpoints/:id`, as soon as the endpoint is loaded, the crumbs SHALL be "<pr
 crumb SHALL link to `/projects/<project id>`. It SHALL be the project's name, or its short id in monospace while the name isn't
 known. Until the endpoint is loaded, or when it can't be, the crumbs SHALL be "Projects / <short id>".
 
+On `/destinations/:id` the crumbs SHALL follow the same rules as for an endpoint, with the destination's name, except that the
+project's crumb SHALL link to the project's Destinations tab (`/projects/<project id>?tab=destinations`).
+
 The breadcrumbs SHALL NOT send requests of their own. Later phases MAY replace the id crumb of other routes with a resolved
 name.
 
@@ -77,6 +83,14 @@ name.
 
 #### Scenario: Endpoint not loaded
 - **WHEN** the endpoint's request is pending or answers 404
+- **THEN** the breadcrumbs read "Projects / <first 8 characters of the id>"
+
+#### Scenario: Destination crumbs
+- **WHEN** the user is on `/destinations/<id>`, and the destination "Billing" and its project "Payments" have loaded
+- **THEN** the breadcrumbs read "Payments / Billing" and "Payments" links to `/projects/<project id>?tab=destinations`
+
+#### Scenario: Destination not loaded
+- **WHEN** the destination's request is pending or answers 404
 - **THEN** the breadcrumbs read "Projects / <first 8 characters of the id>"
 
 ### Requirement: Health indicator

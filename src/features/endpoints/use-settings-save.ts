@@ -1,9 +1,9 @@
 import { useRef, useState } from "react";
 import type { FieldPath, FieldValues, UseFormSetError, UseFormSetFocus } from "react-hook-form";
 import { useUpdateEndpoint, type Endpoint } from "@/api/hooks/use-endpoints";
-import type { SubmitFailure } from "@/api/submit-error";
+import { readSaveError, type SubmitFailure } from "@/api/submit-error";
 import type { EndpointPatch } from "./endpoint-form";
-import { closesDialog, readSaveError } from "./settings-failure";
+import { closesDialog } from "./settings-failure";
 
 /** Saving one card's form: once at a time, closing when there is nothing left to say. */
 export function useSettingsSave<Values extends FieldValues>({

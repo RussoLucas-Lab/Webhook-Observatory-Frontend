@@ -3,18 +3,6 @@ import { AppShell } from "@/components/shell/AppShell";
 import type { RouteHandle } from "./handle";
 import { RedirectIfConnected, RequireSession } from "./RequireSession";
 
-type ScreenName = "DestinationDetailScreen";
-
-const screen = (name: ScreenName) => async () => ({
-  Component: (await import("@/features/placeholder/screens"))[name],
-});
-
-const page = (path: string, handle: RouteHandle, name: ScreenName): RouteObject => ({
-  path,
-  handle,
-  lazy: screen(name),
-});
-
 export function createRoutes(): RouteObject[] {
   const shellChildren: RouteObject[] = [
     { index: true, element: <Navigate to="/events" replace /> },
@@ -84,11 +72,18 @@ export function createRoutes(): RouteObject[] {
         Component: (await import("@/features/endpoints/EndpointDetailPage")).default,
       }),
     },
-    page(
-      "destinations/:id",
-      { section: "projects", crumb: "Projects", detail: true },
-      "DestinationDetailScreen",
-    ),
+    {
+      path: "destinations/:id",
+      handle: {
+        section: "projects",
+        crumb: "Projects",
+        detail: true,
+        resource: "destination",
+      } satisfies RouteHandle,
+      lazy: async () => ({
+        Component: (await import("@/features/destinations/DestinationDetailPage")).default,
+      }),
+    },
   ];
 
   // Dead code in production builds, so the page is not even emitted as a chunk.

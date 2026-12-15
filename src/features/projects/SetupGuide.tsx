@@ -1,6 +1,5 @@
 import type { ReactNode } from "react";
 import { Check, Circle, CircleDashed } from "lucide-react";
-import { CopyButton } from "@/components/common/CopyButton";
 import { cn } from "@/lib/utils";
 import type { SetupStep, StepId, StepState } from "./setup-steps";
 
@@ -29,48 +28,18 @@ const STATES: Record<StepState, { label: string; icon: typeof Check }> = {
   unknown: { label: "Not checked", icon: CircleDashed },
 };
 
-interface ApiRequest {
-  line: string;
-  note: string;
-}
-
-/** Until the app can create destinations itself, the guide says how the API does. */
-function apiRequest(step: StepId, projectId: string): ApiRequest | null {
-  if (step !== "destination") return null;
-  return {
-    line: `POST /api/v1/projects/${projectId}/destinations`,
-    note: "Send a name and a url.",
-  };
-}
-
-function RequestLine({ request }: { request: ApiRequest }) {
-  return (
-    <div className="mt-1.5 flex flex-col gap-1">
-      <p className="text-xs text-fg-muted">This is done through the API, with your admin key:</p>
-      <p className="flex items-center gap-1.5 rounded-md border border-border bg-background px-2 py-1">
-        <code className="min-w-0 flex-1 font-mono text-xs break-all">{request.line}</code>
-        <CopyButton value={request.line} label="Copy API request" />
-      </p>
-      <p className="text-xs text-fg-muted">{request.note}</p>
-    </div>
-  );
-}
-
 interface SetupGuideProps {
   steps: readonly SetupStep[];
-  /** Fills the API request; without it none is shown. */
-  projectId?: string;
   /** The control of a step, shown while it is the current one. */
   actions?: Partial<Record<StepId, ReactNode>>;
 }
 
-export function SetupGuide({ steps, projectId, actions }: SetupGuideProps) {
+export function SetupGuide({ steps, actions }: SetupGuideProps) {
   return (
     <ol aria-label="Setup steps" className="mt-2 flex w-full max-w-xl flex-col gap-2 text-left">
       {steps.map((step) => {
         const { title, text } = STEPS[step.id];
         const { label, icon: Icon } = STATES[step.state];
-        const request = step.current && projectId ? apiRequest(step.id, projectId) : null;
         return (
           <li
             key={step.id}
@@ -92,7 +61,6 @@ export function SetupGuide({ steps, projectId, actions }: SetupGuideProps) {
                 {title} <span className="sr-only">({label})</span>
               </p>
               <p className="text-xs text-fg-muted">{text}</p>
-              {request ? <RequestLine request={request} /> : null}
               {step.current && actions?.[step.id] ? (
                 <div className="mt-1.5">{actions[step.id]}</div>
               ) : null}

@@ -5,7 +5,7 @@ TBD - created by archiving change delivery-detail. Update Purpose after archive.
 ## Requirements
 ### Requirement: Sheet state in the URL
 A host page SHALL show the delivery sheet when its URL has a `delivery` search parameter with a valid UUID. The event
-detail, the Deliveries list and the Dashboard SHALL be host pages.
+detail, the Deliveries list, the Dashboard and the destination detail SHALL be host pages.
 - Opening a delivery SHALL add the parameter with a new history entry and keep the page's other parameters.
 - Closing (close button, Escape, outside click) SHALL go back to the entry the sheet was opened from. If the page was
   loaded with the parameter already present, closing SHALL remove the parameter by replacing the entry.
@@ -35,6 +35,10 @@ detail, the Deliveries list and the Dashboard SHALL be host pages.
 - **WHEN** the user opens a delivery from `/dashboard?window=7d` and closes the sheet
 - **THEN** the URL is `/dashboard?window=7d` again, and the same window is shown
 
+#### Scenario: Destination detail as host
+- **WHEN** the user opens a delivery from `/destinations/<id>?status=dead_letter` and closes the sheet
+- **THEN** the URL is `/destinations/<id>?status=dead_letter` again, and unsaved text in the destination's form is still there
+
 ### Requirement: Sheet layout
 The sheet SHALL use the shadcn `Sheet` on the right side, 520 px wide and never wider than the viewport. The header,
 metadata and banner SHALL stay at the top and the footer with Replay event at the bottom, while the timeline scrolls
@@ -52,9 +56,9 @@ The header SHALL include a close button and an "Open full page" link to `/delive
 
 ### Requirement: Sheet focus and layering
 - The sheet SHALL be a modal dialog with an accessible name that includes the delivery's short id.
-- Focus SHALL move into it when it opens, and back to the control that opened it when it closes. In the Deliveries list,
-  if that control no longer exists, the focus SHALL go to the selected status tab. In the Dashboard, it SHALL go to
-  the "View all" link of "Needs attention".
+- Focus SHALL move into it when it opens, and back to the control that opened it when it closes. In the Deliveries list
+  and in the destination detail, if that control no longer exists, the focus SHALL go to the selected status tab. In the
+  Dashboard, it SHALL go to the "View all" link of "Needs attention".
 - Dialogs opened from the sheet (cancel, replay) SHALL stack above it. Escape SHALL close only the topmost one.
 
 #### Scenario: Focus returns to the row
@@ -73,4 +77,9 @@ The header SHALL include a close button and an "Open full page" link to `/delive
 #### Scenario: Row pushed out of the dashboard
 - **WHEN** the sheet was opened from "Needs attention", newer dead letters push its row out, and the user closes the sheet
 - **THEN** the "View all" link has the focus
+
+#### Scenario: Row gone from the destination's deliveries
+- **WHEN** the sheet was opened from the destination's Pending tab, the delivery succeeds, its row leaves, and the user closes the
+  sheet
+- **THEN** the Pending tab of the destination's deliveries has the focus
 

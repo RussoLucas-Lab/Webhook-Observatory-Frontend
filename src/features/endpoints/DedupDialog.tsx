@@ -2,8 +2,8 @@ import { useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import type { Endpoint } from "@/api/hooks/use-endpoints";
+import { FormField } from "@/components/common/FormField";
 import { DEDUP_FIELDS, dedupSchema, toEndpointPatch, type DedupValues } from "./endpoint-form";
-import { EndpointField } from "./EndpointField";
 import { SettingsDialog, SettingsForm } from "./SettingsDialog";
 import { useSettingsSave } from "./use-settings-save";
 
@@ -39,7 +39,7 @@ function DedupForm({ base, onClose, onPending }: FormProps) {
         })(event)
       }
     >
-      <EndpointField
+      <FormField
         id="dedup-header"
         label="Event id header"
         help="Leave it empty to turn deduplication off. Headers such as Authorization can't be used."

@@ -39,3 +39,21 @@ export function readSubmitError<Values extends FieldValues, Field extends FieldP
     focus,
   };
 }
+
+export const UNKNOWN_SAVE = "The change may or may not have been saved. Saving again is safe.";
+
+/** The failure of a save without fields. */
+export function failureOf(error: Error): SubmitFailure {
+  return isApiError(error) ? { kind: "failed", error } : { kind: "unknown" };
+}
+
+/** Like `readSubmitError`, but anything that isn't an API answer leaves the result unknown. */
+export function readSaveError<Values extends FieldValues, Field extends FieldPath<Values>>(
+  error: Error,
+  setError: UseFormSetError<Values>,
+  fields: readonly Field[],
+): SubmitError<Field> {
+  return isApiError(error)
+    ? readSubmitError(error, setError, fields)
+    : { failure: { kind: "unknown" }, focus: null };
+}

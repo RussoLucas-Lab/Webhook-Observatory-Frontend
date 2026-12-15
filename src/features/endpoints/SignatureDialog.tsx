@@ -8,7 +8,8 @@ import {
   toEndpointPatch,
   type SignatureValues,
 } from "./endpoint-form";
-import { EndpointField } from "./EndpointField";
+
+import { FormField } from "@/components/common/FormField";
 import { SettingsDialog, SettingsForm } from "./SettingsDialog";
 import { useSettingsSave } from "./use-settings-save";
 
@@ -45,7 +46,7 @@ function SignatureForm({ base, onClose, onPending }: FormProps) {
         })(event)
       }
     >
-      <EndpointField
+      <FormField
         id="signature-secret"
         label={signed ? "New secret (optional)" : "Secret"}
         help={
@@ -58,7 +59,7 @@ function SignatureForm({ base, onClose, onPending }: FormProps) {
         error={formState.errors.signature_secret?.message}
         {...register("signature_secret")}
       />
-      <EndpointField
+      <FormField
         id="signature-header"
         label="Signature header"
         help="The header that carries the signature."

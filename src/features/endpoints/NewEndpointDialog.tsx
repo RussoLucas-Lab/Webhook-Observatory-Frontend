@@ -3,6 +3,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import type { components } from "@/api/schema";
 import { readSubmitError, type SubmitFailure } from "@/api/submit-error";
+import { FormField } from "@/components/common/FormField";
 import { SubmitFailureBanner } from "@/components/common/FormErrors";
 import { Button } from "@/components/ui/button";
 import {
@@ -20,8 +21,6 @@ import {
   toEndpointCreate,
   type CreateValues,
 } from "./endpoint-form";
-import { EndpointField } from "./EndpointField";
-
 const UNKNOWN =
   "The endpoint may have been created. If it appears in the list, its URL can't be recovered: revoke it and create another one.";
 
@@ -64,7 +63,7 @@ function NewEndpointForm({ pending, onSubmit, onCancel }: FormProps) {
       onSubmit={(event) => void handleSubmit(submit)(event)}
       className="flex flex-col gap-3"
     >
-      <EndpointField
+      <FormField
         id="new-endpoint-name"
         label="Name"
         help="Shown in lists and filters."
@@ -73,7 +72,7 @@ function NewEndpointForm({ pending, onSubmit, onCancel }: FormProps) {
         error={errors.name?.message}
         {...register("name")}
       />
-      <EndpointField
+      <FormField
         id="new-endpoint-secret"
         label="Signature secret (optional)"
         help="With a secret, only webhooks with a valid HMAC-SHA256 signature are accepted."
@@ -81,14 +80,14 @@ function NewEndpointForm({ pending, onSubmit, onCancel }: FormProps) {
         error={errors.signature_secret?.message}
         {...register("signature_secret")}
       />
-      <EndpointField
+      <FormField
         id="new-endpoint-signature-header"
         label="Signature header"
         help="The header that carries the signature."
         error={errors.signature_header?.message}
         {...register("signature_header")}
       />
-      <EndpointField
+      <FormField
         id="new-endpoint-event-id-header"
         label="Event id header (optional)"
         help="The header that identifies repeated webhooks. Headers such as Authorization can't be used."

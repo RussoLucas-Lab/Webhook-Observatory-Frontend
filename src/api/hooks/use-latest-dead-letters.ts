@@ -14,13 +14,18 @@ export const LATEST_DEAD_LETTERS = 5;
 export function useLatestDeadLetters(target: FilterTarget | undefined) {
   const { refetchInterval } = useLive();
   const destinationId = target?.kind === "destination" ? target.id : undefined;
-  const query = { status: "dead_letter", destination_id: destinationId };
+  // The limit is part of the key: the destination's screen reads the same filters with another.
+  const query = {
+    status: "dead_letter",
+    destination_id: destinationId,
+    limit: LATEST_DEAD_LETTERS,
+  };
 
   return useQuery({
     queryKey: queryKeys.deliveries.latest(query),
     queryFn: ({ signal }) =>
       request<components["schemas"]["Page_DeliveryRead_"]>("GET", "/api/v1/deliveries", {
-        query: { ...query, limit: LATEST_DEAD_LETTERS },
+        query,
         signal,
       }),
     enabled: target?.kind !== "endpoint",
