@@ -28,7 +28,7 @@ A build with `VITE_DEMO_API_KEY` and `VITE_API_BASE_URL` offers "Try the live de
 with "Send demo webhook" to watch deliveries, retries and dead letters live. The demo server is free and sleeps when
 nobody uses it, so the first visit takes about a minute. To deploy it, see [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
 
-The link to the live demo goes here once it is deployed.
+https://webhook-observatory-frontend.pages.dev/
 
 ## Prerequisites
 
