@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
-  <!-- The in-app logo: lucide "radar" (ISC) on the accent square. Colors: --wo-accent and --wo-bg. -->
+  <!-- The in-app logo: lucide "radar" (ISC) on the accent square. Colors: the accent and background tokens. -->
   <rect width="32" height="32" rx="7" fill="#6e8bff" />
   <g transform="translate(4 4)" fill="none" stroke="#0b0c0e" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
     <path d="M19.07 4.93A10 10 0 0 0 6.99 3.34" />
